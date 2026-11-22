@@ -1,0 +1,662 @@
+export const I18N = {
+  vi: {
+    nav_booking: 'Đặt phòng',
+    nav_about: 'Về chúng tôi',
+    nav_joi: 'Joi Hospitality',
+    nav_corporate: 'Doanh nghiệp',
+    nav_experience: 'Trải nghiệm',
+    drawer_all_pages: 'Tất cả các trang',
+    drawer_more_pages: 'Trang tùy chọn & Dịch vụ',
+    drawer_offers: 'Ưu đãi & Gói nghỉ dưỡng',
+    drawer_destinations: 'Điểm đến nổi bật',
+    drawer_contact: 'Liên hệ & Hỗ trợ',
+    drawer_language: 'Ngôn ngữ:',
+    hero_eyebrow: 'JOI HOSPITALITY COLLECTION',
+    book_dest_label: 'ĐIỂM ĐẾN',
+    dest_all: 'Tất cả điểm đến',
+    dest_baitruoc: 'Vũng Tàu — Bãi Trước',
+    dest_trungtam: 'Vũng Tàu — Trung Tâm',
+    dest_baisau: 'Vũng Tàu — Bãi Sau',
+    dest_hcm: 'TP. Hồ Chí Minh',
+    dest_dalat: 'Đà Lạt',
+    book_dates_label: 'NHẬN PHÒNG – TRẢ PHÒNG',
+    book_guests_label: 'KHÁCH & PHÒNG',
+    guest_adults: 'Người lớn',
+    guest_adults_hint: 'Từ 12 tuổi trở lên',
+    guest_children: 'Trẻ em',
+    guest_children_hint: 'Từ 2 – 11 tuổi',
+    guest_rooms: 'Số phòng',
+    guest_rooms_hint: 'Tối đa 5 phòng',
+    book_cta: 'Tìm phòng',
+    pillar1_title: 'Phòng nghỉ tinh tế',
+    pillar1_sub: 'Thiết kế hài hòa bản sắc',
+    pillar2_title: 'Vị trí thuận tiện',
+    pillar2_sub: 'Kết nối mọi điểm đến',
+    pillar3_title: 'Trải nghiệm trọn vẹn',
+    pillar3_sub: 'Chạm đến từng cảm xúc',
+    sec2_title_1: 'TRẢI NGHIỆM LƯU TRÚ ĐA DẠNG CÙNG',
+    sec2_title_2: 'JOI HOSPITALITY',
+    sec2_subtitle: '“Chúng tôi tin rằng trải nghiệm lưu trú tốt bắt đầu từ cảm xúc”',
+    explore_more: 'Khám phá',
+    footer_tagline: 'Chúng tôi tin rằng trải nghiệm lưu trú tốt bắt đầu từ cảm xúc.',
+    guest_word: 'Khách',
+    room_word: 'Phòng',
+    modal_search_title: 'Phòng phù hợp với lựa chọn của bạn',
+    book_now: 'Chọn phòng',
+    selected_btn: 'Đã chọn ✓',
+    booked_toast: 'Đã giữ phòng thành công! Bộ phận đặt phòng Joi Hospitality sẽ liên hệ xác nhận.',
+    cal_weekdays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+    cal_months: [
+      'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+      'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
+    ],
+    cal_nights: 'đêm',
+    cal_est_total: 'Tạm tính:',
+    cal_done: 'Xong',
+    dest_sec_title: 'Điểm đến dành cho bạn',
+    dest_sec_all: 'Tất cả',
+    dest_all_spaces: 'Tất cả không gian',
+    dest_spaces_word: 'không gian',
+    dest_pick_hint: 'Chọn điểm dừng yêu thích của bạn',
+    dest_book_btn: 'Đặt ngay ↗',
+    dest_empty: 'Hiện chưa có phòng trống cho bộ lọc này.',
+    corp_title: 'Business Stays, Simplified.',
+    corp_desc: 'Giải pháp lưu trú linh hoạt, tiện nghi và hiệu quả cho doanh nghiệp và đội ngũ của bạn.',
+    corp_cta: 'ƯU ĐÃI CHO DOANH NGHIỆP',
+    corp_modal_line1: 'ƯU ĐÃI DÀNH RIÊNG',
+    corp_modal_line2: 'DOANH NGHIỆP',
+    corp_modal_intro_1: 'Cá nhân hóa trải nghiệm công tác với nhiều ',
+    corp_modal_intro_b1: 'tiện ích',
+    corp_modal_intro_2: ', giúp doanh nghiệp ',
+    corp_modal_intro_b2: 'tối ưu chi phí',
+    corp_modal_intro_3: ' đồng thời nâng cao hiệu suất và sự hài lòng của nhân sự.',
+    corp_form_title: 'Thông tin liên hệ',
+    corp_name: 'Họ và tên',
+    corp_name_ph: 'Ví dụ: Ngô Duy Giêng',
+    corp_email: 'Email',
+    corp_email_ph: 'you@gmail.com',
+    corp_phone: 'Số điện thoại',
+    corp_phone_ph: '0xxx xxx xxx',
+    corp_support_label: 'Bạn cần hỗ trợ gì?',
+    corp_support_opts: ['Tư vấn', 'Báo giá hợp đồng doanh nghiệp', 'Đặt phòng đoàn / sự kiện', 'Hợp tác dài hạn'],
+    corp_submit: 'GỬI THÔNG TIN',
+    corp_success_title: 'Đã tiếp nhận yêu cầu doanh nghiệp!',
+    corp_success_desc:
+      'Chuyên viên phụ trách khách hàng doanh nghiệp của Joi Hospitality sẽ liên hệ với bạn trong vòng 2 giờ làm việc.',
+    disc_eyebrow: 'BẮT ĐẦU HÀNH TRÌNH CỦA BẠN',
+    disc_title_1: 'Chỗ ở lý tưởng đang',
+    disc_title_2: 'chờ bạn khám phá.',
+    disc_sub: 'Chọn điểm đến, đặt phòng và tận hưởng những ngày thật đáng nhớ cùng Joi Hospitality.',
+    disc_cta: 'TÌM PHÒNG NGAY ↗',
+    stats_eyebrow: 'MẠNG LƯỚI LƯU TRÚ ĐANG PHÁT TRIỂN TẠI VŨNG TÀU',
+    gallery_title: 'More Ways to Enjoy Your Stay',
+    gallery_action_map: 'Mở Google Maps ↗',
+    gallery_action_book: 'Đặt phòng ngay →',
+    blog_title: 'CHUYỆN NHỎ, CÓ JOI LO!',
+    blog_read_more: 'Xem ngay →'
+  },
+  en: {
+    nav_booking: 'Booking',
+    nav_about: 'About Us',
+    nav_joi: 'Joi Hospitality',
+    nav_corporate: 'Corporate',
+    nav_experience: 'Experiences',
+    drawer_all_pages: 'All Pages',
+    drawer_more_pages: 'Optional Pages & Services',
+    drawer_offers: 'Special Offers & Packages',
+    drawer_destinations: 'Featured Destinations',
+    drawer_contact: 'Contact & Support',
+    drawer_language: 'Language:',
+    hero_eyebrow: 'JOI HOSPITALITY COLLECTION',
+    book_dest_label: 'DESTINATION',
+    dest_all: 'All Destinations',
+    dest_baitruoc: 'Vung Tau — Front Beach',
+    dest_trungtam: 'Vung Tau — City Center',
+    dest_baisau: 'Vung Tau — Back Beach',
+    dest_hcm: 'Ho Chi Minh City',
+    dest_dalat: 'Da Lat',
+    book_dates_label: 'CHECK-IN – CHECK-OUT',
+    book_guests_label: 'GUESTS & ROOMS',
+    guest_adults: 'Adults',
+    guest_adults_hint: 'Ages 12 and above',
+    guest_children: 'Children',
+    guest_children_hint: 'Ages 2 – 11',
+    guest_rooms: 'Rooms',
+    guest_rooms_hint: 'Maximum 5 rooms',
+    book_cta: 'Search Rooms',
+    pillar1_title: 'Refined Suites',
+    pillar1_sub: 'Thoughtful local craftsmanship',
+    pillar2_title: 'Prime Locations',
+    pillar2_sub: 'Connected to every landmark',
+    pillar3_title: 'Heartfelt Stays',
+    pillar3_sub: 'Crafted around emotion',
+    sec2_title_1: 'DIVERSE STAY EXPERIENCES WITH',
+    sec2_title_2: 'JOI HOSPITALITY',
+    sec2_subtitle: '“We believe a truly memorable stay begins with emotion”',
+    explore_more: 'Explore',
+    footer_tagline: 'We believe a truly memorable stay begins with emotion.',
+    guest_word: 'Guests',
+    room_word: 'Room',
+    modal_search_title: 'Available Suites for Your Stay',
+    book_now: 'Select Suite',
+    selected_btn: 'Selected ✓',
+    booked_toast: 'Reservation request received! Joi Hospitality concierge will confirm shortly.',
+    cal_weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    cal_months: [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ],
+    cal_nights: 'nights',
+    cal_est_total: 'Est. total:',
+    cal_done: 'Done',
+    dest_sec_title: 'Destinations for You',
+    dest_sec_all: 'All',
+    dest_all_spaces: 'All Spaces',
+    dest_spaces_word: 'spaces',
+    dest_pick_hint: 'Choose your favorite stop',
+    dest_book_btn: 'Book now ↗',
+    dest_empty: 'No properties available for this filter.',
+    corp_title: 'Business Stays, Simplified.',
+    corp_desc: 'Flexible, comfortable, and cost-effective accommodation solutions for your company and team.',
+    corp_cta: 'CORPORATE OFFERS',
+    corp_modal_line1: 'EXCLUSIVE',
+    corp_modal_line2: 'CORPORATE OFFERS',
+    corp_modal_intro_1: 'Personalize business travel with curated ',
+    corp_modal_intro_b1: 'amenities',
+    corp_modal_intro_2: ', helping your company ',
+    corp_modal_intro_b2: 'optimize costs',
+    corp_modal_intro_3: ' while boosting team productivity and satisfaction.',
+    corp_form_title: 'Contact Information',
+    corp_name: 'Full Name',
+    corp_name_ph: 'e.g. Ngo Duy Gieng',
+    corp_email: 'Email',
+    corp_email_ph: 'you@gmail.com',
+    corp_phone: 'Phone Number',
+    corp_phone_ph: '0xxx xxx xxx',
+    corp_support_label: 'How can we help you?',
+    corp_support_opts: ['Consultation', 'Corporate Contract Quote', 'Group / Event Booking', 'Long-term Partnership'],
+    corp_submit: 'SUBMIT',
+    corp_success_title: 'Corporate Inquiry Received!',
+    corp_success_desc:
+      'A Joi Hospitality corporate account specialist will reach out to you within 2 business hours.',
+    disc_eyebrow: 'START YOUR JOURNEY',
+    disc_title_1: 'Your ideal stay is',
+    disc_title_2: 'waiting to be discovered.',
+    disc_sub: 'Choose your destination, book your room, and enjoy truly memorable days with Joi Hospitality.',
+    disc_cta: 'FIND ROOMS NOW ↗',
+    stats_eyebrow: 'A GROWING HOSPITALITY NETWORK IN VUNG TAU',
+    gallery_title: 'More Ways to Enjoy Your Stay',
+    gallery_action_map: 'Open Google Maps ↗',
+    gallery_action_book: 'Go to Booking →',
+    blog_title: 'LITTLE THINGS, JOI HAS YOU COVERED!',
+    blog_read_more: 'Read now →'
+  }
+};
+
+export const BANNER_SLIDES = [
+  {
+    image: '/assets/images/banner-1.jpg',
+    title: {
+      vi: ['Joi Boutique', 'chạm từng giác quan'],
+      en: ['Joi Boutique', 'crafted for every sense']
+    }
+  },
+  {
+    image: '/assets/images/banner-2.jpg',
+    title: {
+      vi: ['Không gian tinh tế', 'ấm áp như ở nhà'],
+      en: ['Refined Sanctuary', 'warmth like home']
+    }
+  },
+  {
+    image: '/assets/images/banner-3.jpg',
+    title: {
+      vi: ['Nghỉ dưỡng trọn vẹn', 'cùng Joi Hospitality'],
+      en: ['Memorable Stays', 'with Joi Hospitality']
+    }
+  }
+];
+
+export const COLLECTIONS = [
+  {
+    id: 'boutique',
+    image: '/assets/images/joi-boutique.jpg',
+    title: 'JOI BOUTIQUE',
+    desc: {
+      vi: 'Trải Nghiệm không gian sang trọng và dấu ấn “Signature” từ Joi',
+      en: 'Experience luxurious spaces and the “Signature” mark of Joi'
+    }
+  },
+  {
+    id: 'hotel',
+    image: '/assets/images/joi-hotel.jpg',
+    title: 'JOI HOTEL',
+    desc: {
+      vi: 'Trải nghiệm không gian khách sạn với sự phục vụ của đội ngũ lễ tân chuyên nghiệp',
+      en: 'Experience hotel stays with dedicated, professional front-desk hospitality'
+    }
+  },
+  {
+    id: 'home',
+    image: '/assets/images/joi-home.jpg',
+    title: 'JOI HOME',
+    desc: {
+      vi: 'Không gian sống như ở nhà. Trải nghiệm riêng tư, tinh tế với sự hỗ trợ từ xa',
+      en: 'A space that feels like home. Private, refined stays with seamless remote support'
+    }
+  },
+  {
+    id: 'partner',
+    image: '/assets/images/joi-partner.jpg',
+    title: 'JOI PARTNER',
+    desc: {
+      vi: 'Trải nghiệm thêm với các đối tác của Joi trên nhiều khu vực',
+      en: 'Discover more stays with Joi’s curated partners across diverse regions'
+    }
+  }
+];
+
+export const PROPERTIES = [
+  {
+    collection: 'boutique',
+    dest: 'hoian',
+    name: 'Joi Boutique Signature',
+    location: { vi: 'Quận 1, TP. Hồ Chí Minh', en: 'District 1, Ho Chi Minh City' },
+    desc: {
+      vi: 'Không gian sang trọng mang dấu ấn “Signature” độc bản từ Joi.',
+      en: 'Luxurious signature suite crafted with Joi’s bespoke aesthetic.'
+    },
+    price: '3.600.000đ',
+    img: '/assets/images/joi-boutique.jpg'
+  },
+  {
+    collection: 'hotel',
+    dest: 'hanoi',
+    name: 'Joi Hotel Central',
+    location: { vi: 'Hoàn Kiếm, Hà Nội', en: 'Hoan Kiem, Hanoi' },
+    desc: {
+      vi: 'Khách sạn tiêu chuẩn cao với đội ngũ lễ tân phục vụ 24/7.',
+      en: 'Full-service urban hotel with 24/7 professional concierge and reception.'
+    },
+    price: '2.850.000đ',
+    img: '/assets/images/joi-hotel.jpg'
+  },
+  {
+    collection: 'home',
+    dest: 'danang',
+    name: 'Joi Home Riverside',
+    location: { vi: 'Sơn Trà, Đà Nẵng', en: 'Son Tra, Da Nang' },
+    desc: {
+      vi: 'Căn hộ dịch vụ riêng tư, tinh tế cùng hỗ trợ từ xa linh hoạt.',
+      en: 'Private, refined serviced living with responsive remote assistance.'
+    },
+    price: '2.450.000đ',
+    img: '/assets/images/joi-home.jpg'
+  },
+  {
+    collection: 'partner',
+    dest: 'phuquoc',
+    name: 'Joi Partner Retreat',
+    location: { vi: 'Bãi Trường, Phú Quốc', en: 'Long Beach, Phu Quoc' },
+    desc: {
+      vi: 'Điểm đến tuyển chọn từ hệ thống đối tác uy tín của Joi.',
+      en: 'Curated partner destination within the Joi Hospitality network.'
+    },
+    price: '4.200.000đ',
+    img: '/assets/images/joi-partner.jpg'
+  }
+];
+
+export const DEST_CITIES = [
+  { id: 'all', label: { vi: 'Tất cả', en: 'All' } },
+  { id: 'vung-tau', label: { vi: 'Vũng Tàu', en: 'Vung Tau' } },
+  { id: 'hcm', label: { vi: 'TP. Hồ Chí Minh', en: 'Ho Chi Minh City' } },
+  { id: 'da-lat', label: { vi: 'Đà Lạt', en: 'Da Lat' } }
+];
+
+export const DEST_AREAS = [
+  { id: 'all', label: { vi: 'Tất cả', en: 'All' } },
+  { id: 'bai-truoc', label: { vi: 'Bãi Trước', en: 'Front Beach (Bai Truoc)' } },
+  { id: 'trung-tam', label: { vi: 'Trung Tâm', en: 'City Center' } },
+  { id: 'bai-sau', label: { vi: 'Bãi Sau', en: 'Back Beach (Bai Sau)' } }
+];
+
+export const DEST_CATEGORIES = [
+  { id: 'all', label: { vi: 'Tất cả không gian', en: 'All Spaces' } },
+  { id: 'boutique', label: { vi: 'Joi Boutique', en: 'Joi Boutique' } },
+  { id: 'hotel', label: { vi: 'Joi Hotel', en: 'Joi Hotel' } },
+  { id: 'home', label: { vi: 'Joi Home', en: 'Joi Home' } },
+  { id: 'partner', label: { vi: 'Joi Partner', en: 'Joi Partner' } }
+];
+
+export const DESTINATION_LISTINGS = [
+  {
+    id: 'jb-baitruoc',
+    collection: 'boutique',
+    category: 'boutique',
+    city: 'vung-tau',
+    area: 'bai-truoc',
+    areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
+    name: 'Joi Boutique Bãi Trước',
+    roomType: { vi: 'Hạng Signature Ocean Suite', en: 'Signature Ocean Suite' },
+    maxGuests: 2,
+    desc: {
+      vi: 'Phòng Signature ban công hướng biển hoàng hôn, nội thất Indochine tinh tế.',
+      en: 'Signature sunset ocean-view suite with refined Indochine interiors.'
+    },
+    priceValue: 3600000,
+    price: '3.600.000đ',
+    img: '/assets/images/joi-boutique.jpg'
+  },
+  {
+    id: 'jb-baisau',
+    collection: 'boutique',
+    category: 'boutique',
+    city: 'vung-tau',
+    area: 'bai-sau',
+    areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
+    name: 'Joi Boutique Bãi Sau',
+    roomType: { vi: 'Hạng Deluxe Cinema King', en: 'Deluxe Cinema King' },
+    maxGuests: 2,
+    desc: {
+      vi: 'Trang bị máy chiếu riêng & bồn tắm thư giãn chỉ cách biển vài phút đi bộ.',
+      en: 'Private cinema projector & soaking tub just minutes from the beach.'
+    },
+    priceValue: 3250000,
+    price: '3.250.000đ',
+    img: '/assets/images/banner-1.jpg'
+  },
+  {
+    id: 'jh-hoanganh',
+    collection: 'hotel',
+    category: 'hotel',
+    city: 'vung-tau',
+    area: 'trung-tam',
+    areaLabel: { vi: 'Trung Tâm, Vũng Tàu', en: 'City Center, Vung Tau' },
+    name: 'Joi Hotel Hoàng Anh',
+    roomType: { vi: 'Hạng Superior Double', en: 'Superior Double' },
+    maxGuests: 2,
+    desc: {
+      vi: 'Phòng khách sạn trung tâm hiện đại, lễ tân phục vụ 24/7 và bãi đỗ xe miễn phí.',
+      en: 'Modern central hotel room with 24/7 reception and complimentary parking.'
+    },
+    priceValue: 1850000,
+    price: '1.850.000đ',
+    img: '/assets/images/joi-hotel.jpg'
+  },
+  {
+    id: 'jh-anthony',
+    collection: 'hotel',
+    category: 'hotel',
+    city: 'vung-tau',
+    area: 'bai-sau',
+    areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
+    name: 'Joi Hotel Anthony',
+    roomType: { vi: 'Hạng Executive Family', en: 'Executive Family' },
+    maxGuests: 4,
+    desc: {
+      vi: 'Phòng gia đình 2 giường lớn rộng rãi gần biển Bãi Sau, phù hợp nhóm 4 khách.',
+      en: 'Spacious 2-queen family room near Back Beach, ideal for 4 guests.'
+    },
+    priceValue: 2650000,
+    price: '2.650.000đ',
+    img: '/assets/images/banner-2.jpg'
+  },
+  {
+    id: 'jh-central',
+    collection: 'hotel',
+    category: 'hotel',
+    city: 'hcm',
+    area: 'trung-tam',
+    areaLabel: { vi: 'Trung Tâm, TP.HCM', en: 'City Center, HCMC' },
+    name: 'Joi Hotel Central',
+    roomType: { vi: 'Hạng Premier City View', en: 'Premier City View' },
+    maxGuests: 2,
+    desc: {
+      vi: 'Không gian lưu trú trung tâm TP.HCM thuận tiện cho công tác & nghỉ dưỡng.',
+      en: 'Central Ho Chi Minh City stay tailored for business and leisure.'
+    },
+    priceValue: 2450000,
+    price: '2.450.000đ',
+    img: '/assets/images/banner-3.jpg'
+  },
+  {
+    id: 'jhome-hiddenvilla',
+    collection: 'home',
+    category: 'home',
+    city: 'vung-tau',
+    area: 'bai-truoc',
+    areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
+    name: 'Joi Home The Hidden Villa',
+    roomType: { vi: 'Hạng Private Garden Villa (6 khách)', en: 'Private Garden Villa (6 guests)' },
+    maxGuests: 6,
+    desc: {
+      vi: 'Villa riêng tư có bếp, sân vườn & bồn tắm đá cuội cho gia đình hoặc nhóm bạn.',
+      en: 'Private villa with kitchen, garden, and stone-pebble tub for families or groups.'
+    },
+    priceValue: 4800000,
+    price: '4.800.000đ',
+    img: '/assets/images/joi-home.jpg'
+  },
+  {
+    id: 'jhome-beachfront',
+    collection: 'home',
+    category: 'home',
+    city: 'da-lat',
+    area: 'trung-tam',
+    areaLabel: { vi: 'Trung Tâm, Đà Lạt', en: 'City Center, Da Lat' },
+    name: 'Joi Home Beachfront & Pine',
+    roomType: { vi: 'Hạng Studio Balcony (3 khách)', en: 'Studio Balcony (3 guests)' },
+    maxGuests: 3,
+    desc: {
+      vi: 'Studio ban công thoáng sáng, đầy đủ tiện nghi tự phục vụ như ở nhà.',
+      en: 'Bright balcony studio with full self-catering home comforts.'
+    },
+    priceValue: 2200000,
+    price: '2.200.000đ',
+    img: '/assets/images/exp-boutique.jpg'
+  },
+  {
+    id: 'jp-kimminhboutique',
+    collection: 'partner',
+    category: 'partner',
+    city: 'vung-tau',
+    area: 'bai-sau',
+    areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
+    name: 'Kim Minh Boutique',
+    roomType: { vi: 'Hạng Partner Suite', en: 'Partner Suite' },
+    maxGuests: 4,
+    desc: {
+      vi: 'Khách sạn đối tác chuẩn Joi sát biển Bãi Sau, hồ bơi & tiện ích đồng bộ.',
+      en: 'Joi-standard partner boutique near Back Beach with full pool access.'
+    },
+    priceValue: 3100000,
+    price: '3.100.000đ',
+    img: '/assets/images/joi-partner.jpg'
+  },
+  {
+    id: 'jp-kimminhapt',
+    collection: 'partner',
+    category: 'partner',
+    city: 'vung-tau',
+    area: 'bai-truoc',
+    areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
+    name: 'Kim Minh Apartment',
+    roomType: { vi: 'Hạng 2-Bedroom Sea Apartment', en: '2-Bedroom Sea Apartment' },
+    maxGuests: 5,
+    desc: {
+      vi: 'Căn hộ 2 phòng ngủ hướng biển Bãi Trước dành cho gia đình dài ngày.',
+      en: '2-bedroom sea-facing apartment at Front Beach for extended family stays.'
+    },
+    priceValue: 3500000,
+    price: '3.500.000đ',
+    img: '/assets/images/exp-riverside.jpg'
+  }
+];
+
+export const NETWORK_STATS = [
+  {
+    value: '07',
+    label: { vi: 'LOCATIONS', en: 'LOCATIONS' }
+  },
+  {
+    value: '350+',
+    label: { vi: 'ROOMS', en: 'ROOMS' }
+  },
+  {
+    value: '65%+',
+    label: { vi: 'OCCUPANCY RATE', en: 'OCCUPANCY RATE' }
+  },
+  {
+    value: '03',
+    label: { vi: 'HOSPITALITY CONCEPTS', en: 'HOSPITALITY CONCEPTS' }
+  }
+];
+
+export const GALLERY_TABS = [
+  { id: 'all', label: { vi: 'All', en: 'All' } },
+  { id: 'tham-quan', label: { vi: 'Tham quan', en: 'Sightseeing' } },
+  { id: 'nghi-duong', label: { vi: 'Nghỉ dưỡng', en: 'Stay' } },
+  { id: 'tien-ich', label: { vi: 'Tiện ích', en: 'Facilities' } },
+  { id: 'am-thuc', label: { vi: 'Ẩm thực', en: 'Dining' } }
+];
+
+export const GALLERY_ITEMS = [
+  {
+    id: 'gal-1',
+    category: 'tham-quan',
+    actionType: 'map',
+    mapUrl: 'https://maps.google.com/?q=Hai+dang+Vung+Tau',
+    img: '/assets/images/gallery-checkin.jpg',
+    title: { vi: 'Ngọn Hải Đăng & Bãi Trước', en: 'Vung Tau Lighthouse & Front Beach' },
+    tag: { vi: 'Tham quan • Check-in', en: 'Sightseeing • Check-in' }
+  },
+  {
+    id: 'gal-2',
+    category: 'nghi-duong',
+    actionType: 'booking',
+    img: '/assets/images/banner-2.jpg',
+    title: { vi: 'Suite Hướng Biển Signature', en: 'Signature Oceanview Suite' },
+    tag: { vi: 'Nghỉ dưỡng', en: 'Accommodation' }
+  },
+  {
+    id: 'gal-3',
+    category: 'tien-ich',
+    actionType: 'booking',
+    img: '/assets/images/exp-riverside.jpg',
+    title: { vi: 'Hồ Bơi Vô Cực & Wellness Spa', en: 'Infinity Pool & Wellness Spa' },
+    tag: { vi: 'Tiện ích', en: 'Facilities' }
+  },
+  {
+    id: 'gal-4',
+    category: 'nghi-duong',
+    actionType: 'booking',
+    img: '/assets/images/exp-boutique.jpg',
+    title: { vi: 'Biệt Thự Vườn Riêng Tư', en: 'Private Garden Villa' },
+    tag: { vi: 'Nghỉ dưỡng', en: 'Accommodation' }
+  },
+  {
+    id: 'gal-5',
+    category: 'tien-ich',
+    actionType: 'booking',
+    img: '/assets/images/banner-3.jpg',
+    title: { vi: 'Lounge Hoàng Hôn & Cabana', en: 'Sunset Pool Deck & Cabanas' },
+    tag: { vi: 'Tiện ích', en: 'Facilities' }
+  },
+  {
+    id: 'gal-6',
+    category: 'am-thuc',
+    actionType: 'map',
+    mapUrl: 'https://maps.google.com/?q=Bai+Sau+Vung+Tau+Seafood',
+    img: '/assets/images/gallery-dining.jpg',
+    title: { vi: 'Ẩm Thực Bản Địa & Hải Sản', en: 'Local Gastronomy & Coastal Dining' },
+    tag: { vi: 'Ẩm thực', en: 'Dining' }
+  }
+];
+
+export const BLOG_POSTS = [
+  {
+    id: 'blog-1',
+    img: '/assets/images/banner-4.jpg',
+    date: '01/12/2025',
+    badge: {
+      vi: 'Q : Joi có bãi đậu xe ô tô không?',
+      en: 'Q : Does Joi have car parking?'
+    },
+    title: {
+      vi: 'Các chi nhánh của Joi đều có bãi đậu xe...',
+      en: 'All Joi branches offer convenient parking...'
+    },
+    excerpt: {
+      vi: 'Thông tin chi tiết về bãi đỗ xe ô tô, xe máy miễn phí và an ninh 24/7 tại hệ thống Joi Hospitality.',
+      en: 'Details on complimentary car & motorbike parking with 24/7 security across Joi Hospitality.'
+    },
+    content: {
+      vi: 'Tất cả các chi nhánh thuộc hệ thống Joi Boutique, Joi Hotel và Joi Home đều bố trí khu vực đậu xe máy và ô tô thuận tiện ngay trong khuôn viên hoặc bãi đỗ liên kết cách sảnh chỉ vài bước chân, có bảo vệ trực 24/7 hoàn toàn miễn phí cho khách lưu trú.',
+      en: 'All Joi Boutique, Joi Hotel, and Joi Home locations provide dedicated car and motorbike parking on-site or at partner lots steps away from the lobby, monitored 24/7 at no extra charge for staying guests.'
+    }
+  },
+  {
+    id: 'blog-2',
+    img: '/assets/images/banner-2.jpg',
+    date: '03/12/2025',
+    badge: {
+      vi: 'Q : Joi có cho check in trước 14h không?',
+      en: 'Q : Can I check in early before 2 PM?'
+    },
+    title: {
+      vi: 'Hỗ trợ check-in linh hoạt khi phòng trống...',
+      en: 'Flexible early check-in when rooms are ready...'
+    },
+    excerpt: {
+      vi: 'Đến sớm hơn giờ nhận phòng tiêu chuẩn? Joi luôn ưu tiên sắp xếp phòng sớm hoặc gửi hành lý miễn phí.',
+      en: 'Arriving ahead of standard check-in? Joi prioritizes early room readiness and complimentary luggage storage.'
+    },
+    content: {
+      vi: 'Giờ nhận phòng tiêu chuẩn tại Joi là 14:00. Tuy nhiên, nếu bạn đến sớm, đội ngũ lễ tân hoặc bộ phận hỗ trợ từ xa sẽ ưu tiên kiểm tra phòng trống để bạn nhận phòng sớm nhất có thể, hoặc hỗ trợ giữ hành lý và khu vực nghỉ ngơi miễn phí.',
+      en: 'Standard check-in at Joi begins at 14:00. Whenever you arrive early, our reception and remote concierge team will prioritize available rooms for early check-in or provide complimentary luggage storage and lounge access.'
+    }
+  },
+  {
+    id: 'blog-3',
+    img: '/assets/images/joi-home.jpg',
+    date: '05/12/2025',
+    badge: {
+      vi: 'Q : Joi có phòng giặt ủi không?',
+      en: 'Q : Does Joi offer laundry facilities?'
+    },
+    title: {
+      vi: 'Tiện ích giặt ủi & chăm sóc trang phục...',
+      en: 'Laundry & garment care facilities...'
+    },
+    excerpt: {
+      vi: 'Khu vực máy giặt sấy tự phục vụ và dịch vụ giặt ủi nhanh giúp chuyến đi dài ngày luôn nhẹ nhàng.',
+      en: 'Self-service washer-dryers and express laundry service keep longer stays effortless.'
+    },
+    content: {
+      vi: 'Tại các cơ sở Joi Home và Joi Hotel đều trang bị khu vực giặt sấy hiện đại hoặc dịch vụ giặt ủi lấy trong ngày. Mọi nhu cầu về bàn ủi hơi nước, móc treo hay nước xả thơm đều được chuẩn bị sẵn theo yêu cầu.',
+      en: 'Joi Home and Joi Hotel properties feature modern washer-dryer facilities alongside same-day laundry service. Steam irons and garment care essentials are always ready upon request.'
+    }
+  },
+  {
+    id: 'blog-4',
+    img: '/assets/images/joi-boutique.jpg',
+    date: '08/12/2025',
+    badge: {
+      vi: 'Q : Joi có máy chiếu / Smart TV không?',
+      en: 'Q : Are Smart TVs or projectors available?'
+    },
+    title: {
+      vi: 'Trang bị Smart TV & kết nối giải trí...',
+      en: 'Smart TV & entertainment setup...'
+    },
+    excerpt: {
+      vi: 'Mỗi phòng nghỉ đều có Smart TV màn hình lớn kết nối Netflix, YouTube hoặc máy chiếu riêng tại hạng phòng Signature.',
+      en: 'Every suite features a large Smart TV with Netflix & YouTube, plus projectors in Signature rooms.'
+    },
+    content: {
+      vi: '100% phòng nghỉ tại Joi được trang bị Smart TV 4K kết nối sẵn YouTube, Netflix cùng Wi-Fi tốc độ cao. Một số hạng phòng Signature tại Joi Boutique còn tích hợp máy chiếu mini cho trải nghiệm rạp phim riêng tư ngay tại phòng.',
+      en: '100% of Joi suites come with 4K Smart TVs pre-loaded with YouTube and Netflix over high-speed Wi-Fi. Selected Signature suites at Joi Boutique also feature private cinema projectors.'
+    }
+  }
+];
