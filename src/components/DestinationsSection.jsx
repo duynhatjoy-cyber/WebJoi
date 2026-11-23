@@ -25,7 +25,6 @@ export default function DestinationsSection({ lang, onBookProperty }) {
   return (
     <section className="destinations-section" id="destinations">
       <div className="container">
-        {/* Top Header Row: Title on left, City Pill filters on right */}
         <div className="dest-top-bar">
           <h2 className="dest-title">{t.dest_sec_title}</h2>
           <div className="dest-city-pills" role="tablist" aria-label="Thành phố">
@@ -44,7 +43,6 @@ export default function DestinationsSection({ lang, onBookProperty }) {
           </div>
         </div>
 
-        {/* Underline Area Sub-tabs */}
         <div className="dest-area-underline-tabs">
           {DEST_AREAS.map((area) => (
             <button
@@ -59,7 +57,6 @@ export default function DestinationsSection({ lang, onBookProperty }) {
         </div>
 
         <div className="dest-layout">
-          {/* Left Vertical Sidebar */}
           <aside className="dest-sidebar" aria-label="Loại hình lưu trú">
             {DEST_CATEGORIES.map((cat) => (
               <button
@@ -73,7 +70,6 @@ export default function DestinationsSection({ lang, onBookProperty }) {
             ))}
           </aside>
 
-          {/* Right Content: Count bar + 3-column clean grid */}
           <div className="dest-content-col">
             <div className="dest-meta-row">
               <span className="dest-count">

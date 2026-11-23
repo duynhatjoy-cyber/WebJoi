@@ -6,7 +6,7 @@ export default function Header({ lang, onChangeLang, onOpenDrawer }) {
   const t = I18N[lang];
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
@@ -15,7 +15,6 @@ export default function Header({ lang, onChangeLang, onOpenDrawer }) {
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
       <div className="header-inner">
-        {/* Logo Joi đặt góc ngoài cùng bên trái */}
         <a href="#banner" className="brand-logo" aria-label="Joi Hospitality Home">
           <img
             src="/assets/images/joi-logo.png"
@@ -24,7 +23,6 @@ export default function Header({ lang, onChangeLang, onOpenDrawer }) {
           />
         </a>
 
-        {/* Bên phải: Nav text + Chuyển ngữ VN - ENG + 3 dấu gạch ngang */}
         <div className="header-right">
           <nav className="main-nav" aria-label="Primary Navigation">
             <a href="#booking-bar" className="nav-link">{t.nav_booking}</a>

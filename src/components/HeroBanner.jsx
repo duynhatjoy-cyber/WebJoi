@@ -23,10 +23,19 @@ export default function HeroBanner({ lang, onSearch }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [guestOpen, setGuestOpen] = useState(false);
   const [guests, setGuests] = useState({ adults: 2, children: 0, rooms: 1 });
+  const [docked, setDocked] = useState(false);
   const guestRef = useRef(null);
   const dateRef = useRef(null);
 
-  // Auto-play 4-slide banner
+  useEffect(() => {
+    const onScroll = () => {
+      setDocked(window.scrollY > 540);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % BANNER_SLIDES.length);
@@ -34,7 +43,6 @@ export default function HeroBanner({ lang, onSearch }) {
     return () => clearInterval(timer);
   }, []);
 
-  // Close popovers on outside click
   useEffect(() => {
     const handleOutside = (e) => {
       if (guestRef.current && !guestRef.current.contains(e.target)) {
@@ -73,7 +81,6 @@ export default function HeroBanner({ lang, onSearch }) {
 
   return (
     <section className="hero-banner" id="banner" aria-label="Joi Hospitality Banner">
-      {/* Slide gồm 4 ảnh */}
       <div className="hero-slides">
         {BANNER_SLIDES.map((slide, index) => (
           <div
@@ -85,7 +92,6 @@ export default function HeroBanner({ lang, onSearch }) {
       </div>
       <div className="hero-overlay" />
 
-      {/* Prev / Next Arrows */}
       <button
         type="button"
         className="hero-arrow prev"
@@ -107,7 +113,6 @@ export default function HeroBanner({ lang, onSearch }) {
         </svg>
       </button>
 
-      {/* Chính giữa banner */}
       <div className="hero-center">
         <div className="hero-copy">
           <span className="hero-eyebrow">{t.hero_eyebrow}</span>
@@ -116,8 +121,8 @@ export default function HeroBanner({ lang, onSearch }) {
           </h1>
         </div>
 
-        {/* Thanh Booking màu trắng, text & nút "Tìm phòng" màu #0e202d */}
-        <form className="booking-bar" id="booking-bar" onSubmit={handleSubmit} autoComplete="off">
+        <div className={`booking-bar-slot${docked ? ' is-docked' : ''}`}>
+          <form className="booking-bar" id="booking-bar" onSubmit={handleSubmit} autoComplete="off">
           <div className="booking-field">
             <label htmlFor="destinationSelect" className="field-label">{t.book_dest_label}</label>
             <div className="field-input-wrap">
@@ -185,7 +190,10 @@ export default function HeroBanner({ lang, onSearch }) {
               type="button"
               className="guest-trigger"
               aria-expanded={guestOpen}
-              onClick={() => setGuestOpen((prev) => !prev)}
+              onClick={() => {
+                setGuestOpen((prev) => !prev);
+                setCalendarOpen(false);
+              }}
             >
               <svg className="field-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -244,8 +252,8 @@ export default function HeroBanner({ lang, onSearch }) {
             <span>{t.book_cta}</span>
           </button>
         </form>
+        </div>
 
-        {/* 3 Highlight Pillars */}
         <div className="hero-pillars">
           <div className="pillar-item">
             <div className="pillar-icon">
@@ -284,7 +292,6 @@ export default function HeroBanner({ lang, onSearch }) {
         </div>
       </div>
 
-      {/* Pagination Dots */}
       <div className="hero-dots" role="tablist" aria-label="Chọn ảnh banner">
         {BANNER_SLIDES.map((_, idx) => (
           <button

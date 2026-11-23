@@ -1,18 +1,41 @@
 :root {
-  --joi-navy: #0e202d;
-  --joi-navy-hover: #173347;
-  --joi-navy-soft: rgba(14, 32, 45, 0.08);
-  --text-dark: #0e202d;
+  --joi-navy: #162a3d;
+  --joi-navy-hover: #1f3a54;
+  --joi-navy-soft: rgba(22, 42, 61, 0.08);
+  --joi-gold: #fed750;
+  --joi-gold-warm: #e1b262;
+  --text-dark: #162a3d;
   --text-muted: #5b6974;
   --bg-white: #ffffff;
   --bg-light: #f8f9fa;
   --border-light: #e5e9ec;
-  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-primary: 'Playfair Display';
+  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-primary), Georgia, serif;
   --radius-lg: 16px;
-  --shadow-booking: 0 20px 50px rgba(14, 32, 45, 0.25);
-  --shadow-card: 0 10px 30px rgba(14, 32, 45, 0.06);
-  --transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-booking: 0 20px 50px rgba(22, 42, 61, 0.25);
+  --shadow-card: 0 10px 30px rgba(22, 42, 61, 0.06);
+  --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: var(--transition-base);
+}
+
+h1, h2, h3, h4, .section-title, .dest-title, .gallery-title, .corporate-title {
+  font-family: var(--font-primary), Georgia, serif;
+}
+
+/* Bidirectional Scroll-Linked Motion (translateY(20px) <-> 0, 500ms) */
+.reveal-block {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity var(--transition-slow),
+    transform var(--transition-slow);
+}
+
+.reveal-block.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
 }
 
 *,
@@ -24,7 +47,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -46,10 +69,28 @@ select {
   font-family: inherit;
 }
 
-.container {
-  max-width: 1240px;
+.container,
+.section-container {
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container,
+  .section-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container,
+  .section-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
 }
 
 /* ================= HEADER ================= */
@@ -61,14 +102,17 @@ select {
   z-index: 100;
   padding: 18px 36px;
   color: #ffffff;
-  transition: background-color 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease;
+  transition: background-color var(--transition-base),
+    padding var(--transition-base),
+    box-shadow var(--transition-base),
+    backdrop-filter var(--transition-base);
 }
 
 .site-header.scrolled {
-  background-color: rgba(14, 32, 45, 0.94);
+  background-color: rgba(22, 42, 61, 0.92);
   backdrop-filter: blur(12px);
   padding: 12px 36px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 4px 16px -2px rgba(22, 42, 61, 0.28);
 }
 
 .header-inner {
@@ -187,6 +231,32 @@ select {
 
 .nav-link:hover::after {
   width: 100%;
+}
+
+.nav-be-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.nav-be-btn::after {
+  display: none;
+}
+
+.nav-be-btn:hover {
+  background: #ffffff;
+  color: var(--joi-navy);
+}
+
+.drawer-link-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .lang-switch {
@@ -519,6 +589,42 @@ select {
 }
 
 /* ================= BOOKING BAR ================= */
+.booking-bar-slot {
+  width: 100%;
+  min-height: 76px;
+}
+
+@keyframes bookingDockSlide {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (min-width: 960px) {
+  .booking-bar-slot.is-docked .booking-bar {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1080px, calc(100vw - 48px));
+    z-index: 95;
+    padding: 9px 10px 9px 22px;
+    border-radius: 14px;
+    border: 1px solid rgba(22, 42, 61, 0.12);
+    box-shadow: 0 14px 36px rgba(22, 42, 61, 0.22);
+    animation: bookingDockSlide 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .booking-bar-slot.is-docked .booking-submit {
+    padding: 12px 22px;
+  }
+}
+
 .booking-bar {
   width: 100%;
   background: #ffffff;
@@ -1376,7 +1482,7 @@ select {
 /* ================= SECTION 4: CORPORATE (ƯU ĐÃI CHO DOANH NGHIỆP) ================= */
 .corporate-section {
   position: relative;
-  min-height: 460px;
+  min-height: 76vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1386,10 +1492,11 @@ select {
 
 .corporate-bg {
   position: absolute;
-  inset: 0;
+  inset: -60px 0;
   background-size: cover;
   background-position: center;
   z-index: 1;
+  transform: scale(1.12);
 }
 
 .corporate-overlay {
@@ -1398,8 +1505,8 @@ select {
   z-index: 2;
   background: linear-gradient(
     to bottom,
-    rgba(14, 32, 45, 0.52),
-    rgba(14, 32, 45, 0.72)
+    rgba(22, 42, 61, 0.5),
+    rgba(22, 42, 61, 0.72)
   );
 }
 
@@ -1408,23 +1515,23 @@ select {
   z-index: 3;
   text-align: center;
   color: #ffffff;
-  max-width: 720px;
-  padding: 72px 24px;
+  max-width: 820px;
+  padding: 96px 24px;
 }
 
 .corporate-title {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 4.2vw, 52px);
+  font-size: clamp(38px, 5vw, 66px);
   font-weight: 600;
-  line-height: 1.15;
-  margin-bottom: 14px;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+  line-height: 1.12;
+  margin-bottom: 18px;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.32);
 }
 
 .corporate-desc {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 28px;
+  font-size: 17.5px;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 32px;
 }
 
 .corporate-cta {
@@ -1962,7 +2069,7 @@ select {
 /* ================= SECTION 4: CORPORATE (ƯU ĐÃI CHO DOANH NGHIỆP) ================= */
 .corporate-section {
   position: relative;
-  min-height: 460px;
+  min-height: 76vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1972,10 +2079,11 @@ select {
 
 .corporate-bg {
   position: absolute;
-  inset: 0;
+  inset: -60px 0;
   background-size: cover;
   background-position: center;
   z-index: 1;
+  transform: scale(1.12);
 }
 
 .corporate-overlay {
@@ -1984,8 +2092,8 @@ select {
   z-index: 2;
   background: linear-gradient(
     to bottom,
-    rgba(14, 32, 45, 0.52),
-    rgba(14, 32, 45, 0.72)
+    rgba(22, 42, 61, 0.5),
+    rgba(22, 42, 61, 0.72)
   );
 }
 
@@ -1994,23 +2102,23 @@ select {
   z-index: 3;
   text-align: center;
   color: #ffffff;
-  max-width: 720px;
-  padding: 72px 24px;
+  max-width: 820px;
+  padding: 96px 24px;
 }
 
 .corporate-title {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 4.2vw, 52px);
+  font-size: clamp(38px, 5vw, 66px);
   font-weight: 600;
-  line-height: 1.15;
-  margin-bottom: 14px;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+  line-height: 1.12;
+  margin-bottom: 18px;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.32);
 }
 
 .corporate-desc {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 28px;
+  font-size: 17.5px;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 32px;
 }
 
 .corporate-cta {

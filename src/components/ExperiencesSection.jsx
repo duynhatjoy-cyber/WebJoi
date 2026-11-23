@@ -42,7 +42,7 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
             {COLLECTIONS.map((col) => (
               <article className="exp-card" key={col.id}>
                 <div className="exp-media portrait">
-                  <img src={col.image} alt={col.title} loading="lazy" />
+                  <img src={col.image} alt={col.title} />
                 </div>
                 <div className="exp-body">
                   <h3 className="exp-title">{col.title}</h3>

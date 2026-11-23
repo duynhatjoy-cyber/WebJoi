@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { I18N } from '../data/joiData';
 
 export default function CorporateSection({ lang }) {
@@ -12,6 +12,48 @@ export default function CorporateSection({ lang }) {
     support: t.corp_support_opts[0]
   });
 
+  const sectionRef = useRef(null);
+  const bgRef = useRef(null);
+  const contentRef = useRef(null);
+
+  // Scroll-linked parallax so text glides smoothly with scroll
+  useEffect(() => {
+    let rafId = null;
+
+    const updateParallax = () => {
+      rafId = null;
+      const sec = sectionRef.current;
+      if (!sec) return;
+      const rect = sec.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      if (rect.bottom < -100 || rect.top > vh + 100) return;
+
+      const centerDelta = rect.top + rect.height / 2 - vh / 2;
+      const textY = Math.max(-75, Math.min(75, centerDelta * -0.18));
+      const bgY = Math.max(-60, Math.min(60, centerDelta * 0.12));
+
+      if (contentRef.current) {
+        contentRef.current.style.transform = `translate3d(0, ${textY.toFixed(1)}px, 0)`;
+      }
+      if (bgRef.current) {
+        bgRef.current.style.transform = `translate3d(0, ${bgY.toFixed(1)}px, 0) scale(1.12)`;
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   const handleOpen = () => {
     setSubmitted(false);
     setModalOpen(true);
@@ -24,14 +66,15 @@ export default function CorporateSection({ lang }) {
 
   return (
     <>
-      <section className="corporate-section" id="corporate">
+      <section className="corporate-section" id="corporate" ref={sectionRef}>
         <div
+          ref={bgRef}
           className="corporate-bg"
           style={{ backgroundImage: "url('/assets/images/banner-2.jpg')" }}
         />
         <div className="corporate-overlay" />
 
-        <div className="container corporate-content">
+        <div className="container corporate-content" ref={contentRef}>
           <h2 className="corporate-title">{t.corp_title}</h2>
           <p className="corporate-desc">{t.corp_desc}</p>
           <button type="button" className="corporate-cta" onClick={handleOpen}>
