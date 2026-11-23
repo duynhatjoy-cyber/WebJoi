@@ -47,7 +47,7 @@ export default function App() {
 
     const onWheel = (e) => {
       if (e.ctrlKey || drawerOpen || modalData) return;
-      const verticalModal = e.target.closest('.modal-list, .drawer-body, .calendar-popover');
+      const verticalModal = e.target.closest('.modal-list, .drawer-body, .calendar-popover, .backdrop, .modal, .dropdown, .roomDetailInfo, .gridGallery');
       if (verticalModal) return;
 
       // Only let .cards-track handle horizontal wheel gestures, never block vertical page scroll
@@ -78,7 +78,8 @@ export default function App() {
       const targetEl = document.getElementById(id);
       if (!targetEl) return;
       e.preventDefault();
-      const top = targetEl.getBoundingClientRect().top + window.scrollY;
+      const scrollMargin = parseFloat(getComputedStyle(targetEl).scrollMarginTop) || 0;
+      const top = targetEl.getBoundingClientRect().top + window.scrollY - scrollMargin;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (rafId === null) {
         currentY = window.scrollY;
