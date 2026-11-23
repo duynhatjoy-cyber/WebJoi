@@ -1,18 +1,11 @@
 import { useEffect, useState } from 'react';
-import { DESTINATION_LISTINGS, I18N } from '../data/joiData';
-
-const BRAND_LABELS = {
-  boutique: 'JOI BOUTIQUE',
-  hotel: 'JOI HOTEL',
-  home: 'JOI HOME',
-  partner: 'JOI PARTNER'
-};
+import { COLLECTIONS, I18N } from '../data/joiData';
 
 export default function ExperiencesSection({ lang, onOpenCollection }) {
   const t = I18N[lang];
-  const hotels = DESTINATION_LISTINGS;
+  const collections = COLLECTIONS;
   // Clone first 3 cards at the end for seamless infinite forward sliding
-  const extendedHotels = [...hotels, ...hotels.slice(0, 3)];
+  const extendedCollections = [...collections, ...collections.slice(0, 3)];
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [noTransition, setNoTransition] = useState(false);
@@ -28,7 +21,7 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
   }, [paused]);
 
   const handleTransitionEnd = () => {
-    if (activeIndex >= hotels.length) {
+    if (activeIndex >= collections.length) {
       setNoTransition(true);
       setActiveIndex(0);
       requestAnimationFrame(() => {
@@ -42,11 +35,11 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
   const handlePrev = () => {
     if (activeIndex <= 0) {
       setNoTransition(true);
-      setActiveIndex(hotels.length);
+      setActiveIndex(collections.length);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setNoTransition(false);
-          setActiveIndex(hotels.length - 1);
+          setActiveIndex(collections.length - 1);
         });
       });
     } else {
@@ -60,7 +53,7 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
     setActiveIndex((prev) => prev + 1);
   };
 
-  const dotIndex = activeIndex % hotels.length;
+  const dotIndex = activeIndex % collections.length;
 
   return (
     <section className="experiences-section" id="experiences">
@@ -96,21 +89,19 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
               style={{ '--slide-index': activeIndex }}
               onTransitionEnd={handleTransitionEnd}
             >
-              {extendedHotels.map((hotel, idx) => (
-                <article className="exp-card" key={`${hotel.id}-${idx}`}>
+              {extendedCollections.map((col, idx) => (
+                <article className="exp-card" key={`${col.id}-${idx}`}>
                   <div className="exp-media">
-                    <img src={hotel.img} alt={hotel.name} />
+                    <img src={col.image} alt={col.title} />
                   </div>
                   <div className="exp-body">
-                    <span className="exp-eyebrow">
-                      {BRAND_LABELS[hotel.category] || 'JOI HOSPITALITY'} &bull; {hotel.areaLabel[lang]}
-                    </span>
-                    <h3 className="exp-title">{hotel.name}</h3>
-                    <p className="exp-desc">{hotel.desc[lang]}</p>
+                    <span className="exp-eyebrow">{col.tag[lang]}</span>
+                    <h3 className="exp-title">{col.title}</h3>
+                    <p className="exp-desc">{col.desc[lang]}</p>
                     <button
                       type="button"
                       className="exp-link"
-                      onClick={() => onOpenCollection(hotel.category)}
+                      onClick={() => onOpenCollection(col.id)}
                     >
                       <span>{t.explore_more}</span>
                       <span aria-hidden="true">↗</span>
@@ -133,17 +124,17 @@ export default function ExperiencesSection({ lang, onOpenCollection }) {
           </button>
         </div>
 
-        <div className="exp-dots" role="tablist" aria-label="Chọn slide khách sạn">
-          {hotels.map((hotel, idx) => (
+        <div className="exp-dots" role="tablist" aria-label="Chọn dòng thương hiệu">
+          {collections.map((col, idx) => (
             <button
-              key={hotel.id}
+              key={col.id}
               type="button"
               className={`exp-dot${dotIndex === idx ? ' active' : ''}`}
               onClick={() => {
                 setNoTransition(false);
                 setActiveIndex(idx);
               }}
-              aria-label={hotel.name}
+              aria-label={col.title}
             />
           ))}
         </div>

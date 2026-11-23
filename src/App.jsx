@@ -9,6 +9,7 @@ import NetworkStatsSection from './components/NetworkStatsSection';
 import GallerySection from './components/GallerySection';
 import BlogSection from './components/BlogSection';
 import BookingEnginePage from './components/BookingEnginePage';
+import AboutPage from './components/AboutPage';
 import ResultsModal from './components/ResultsModal';
 import Footer from './components/Footer';
 import Reveal from './components/Reveal';
@@ -21,6 +22,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalData, setModalData] = useState(null);
   const [bookingSearch, setBookingSearch] = useState(null);
+  const [activePage, setActivePage] = useState('home');
 
   useEffect(() => {
     document.documentElement.lang = lang === 'vi' ? 'vi' : 'en';
@@ -113,6 +115,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navigateToPage = (page, sectionId) => {
+    setActivePage(page);
+    setBookingSearch(null);
+    if (sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSearch = ({ destination, checkin, checkout, totalGuests, rooms }) => {
     openBookingEngine({
       destination,
@@ -170,6 +189,8 @@ export default function App() {
             lang={lang}
             onChangeLang={setLang}
             onOpenDrawer={() => setDrawerOpen(true)}
+            activePage={activePage}
+            onNavigate={navigateToPage}
           />
 
           <NavDrawer
@@ -178,17 +199,40 @@ export default function App() {
             onChangeLang={setLang}
             onClose={() => setDrawerOpen(false)}
             onOpenCollection={handleOpenCollection}
+            onNavigate={navigateToPage}
           />
 
-          <main>
-            <HeroBanner lang={lang} onSearch={handleSearch} />
-            <Reveal><ExperiencesSection lang={lang} onOpenCollection={handleOpenCollection} /></Reveal>
-            <Reveal><DestinationsSection lang={lang} onBookProperty={handleBookProperty} /></Reveal>
-            <Reveal><CorporateSection lang={lang} /></Reveal>
-            <Reveal><NetworkStatsSection lang={lang} /></Reveal>
-            <Reveal><GallerySection lang={lang} /></Reveal>
-            <Reveal><BlogSection lang={lang} /></Reveal>
-          </main>
+          {activePage === 'about' ? (
+            <AboutPage
+              lang={lang}
+              onGoHome={() => navigateToPage('home')}
+              onOpenBooking={() => {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+                const checkout = new Date(today);
+                checkout.setDate(today.getDate() + 3);
+                openBookingEngine({
+                  destination: 'all',
+                  checkin: formatISO(tomorrow),
+                  checkout: formatISO(checkout),
+                  totalGuests: 2,
+                  rooms: 1,
+                  category: 'all'
+                });
+              }}
+            />
+          ) : (
+            <main>
+              <HeroBanner lang={lang} onSearch={handleSearch} />
+              <Reveal><ExperiencesSection lang={lang} onOpenCollection={handleOpenCollection} /></Reveal>
+              <Reveal><DestinationsSection lang={lang} onBookProperty={handleBookProperty} /></Reveal>
+              <Reveal><CorporateSection lang={lang} /></Reveal>
+              <Reveal><NetworkStatsSection lang={lang} /></Reveal>
+              <Reveal><GallerySection lang={lang} /></Reveal>
+              <Reveal><BlogSection lang={lang} /></Reveal>
+            </main>
+          )}
 
           <Footer lang={lang} />
 

@@ -1,10 +1,13 @@
 import { I18N } from '../data/joiData';
 
-export default function NavDrawer({ open, lang, onChangeLang, onClose, onOpenCollection }) {
+export default function NavDrawer({ open, lang, onChangeLang, onClose, onOpenCollection, onNavigate }) {
   const t = I18N[lang];
 
-  const handleLinkClick = (collectionId) => {
+  const handleLinkClick = (collectionId, page = 'home', sectionId) => {
     onClose();
+    if (onNavigate && (page === 'about' || sectionId)) {
+      onNavigate(page, sectionId);
+    }
     if (collectionId) {
       onOpenCollection(collectionId);
     }
@@ -34,11 +37,11 @@ export default function NavDrawer({ open, lang, onChangeLang, onClose, onOpenCol
         <div className="drawer-body">
           <p className="drawer-label">{t.drawer_all_pages}</p>
           <ul className="drawer-links">
-            <li><a href="#booking-bar" className="drawer-link" onClick={() => handleLinkClick()}>{t.nav_booking}</a></li>
-            <li><a href="#experiences" className="drawer-link" onClick={() => handleLinkClick()}>{t.nav_about}</a></li>
-            <li><a href="#experiences" className="drawer-link" onClick={() => handleLinkClick()}>{t.nav_joi}</a></li>
-            <li><a href="#corporate" className="drawer-link" onClick={() => handleLinkClick()}>{t.nav_corporate}</a></li>
-            <li><a href="#experiences" className="drawer-link" onClick={() => handleLinkClick()}>{t.nav_experience}</a></li>
+            <li><a href="#booking-bar" className="drawer-link" onClick={(e) => { e.preventDefault(); handleLinkClick(null, 'home', 'booking-bar'); }}>{t.nav_booking}</a></li>
+            <li><a href="#about-joi" className="drawer-link" onClick={(e) => { e.preventDefault(); handleLinkClick(null, 'about'); }}>{t.nav_about}</a></li>
+            <li><a href="#experiences" className="drawer-link" onClick={(e) => { e.preventDefault(); handleLinkClick(null, 'home', 'experiences'); }}>{t.nav_joi}</a></li>
+            <li><a href="#corporate" className="drawer-link" onClick={(e) => { e.preventDefault(); handleLinkClick(null, 'home', 'corporate'); }}>{t.nav_corporate}</a></li>
+            <li><a href="#experiences" className="drawer-link" onClick={(e) => { e.preventDefault(); handleLinkClick(null, 'home', 'experiences'); }}>{t.nav_experience}</a></li>
           </ul>
 
           <div className="drawer-divider" />
