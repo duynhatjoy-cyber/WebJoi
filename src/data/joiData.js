@@ -221,37 +221,41 @@ export const COLLECTIONS = [
   {
     id: 'boutique',
     image: '/assets/images/joi-boutique.jpg',
-    title: 'JOI BOUTIQUE',
+    tag: { vi: 'DÒNG THƯƠNG HIỆU • SIGNATURE', en: 'BRAND LINE • SIGNATURE' },
+    title: 'Joi Boutique',
     desc: {
-      vi: 'Trải Nghiệm không gian sang trọng và dấu ấn “Signature” từ Joi',
-      en: 'Experience luxurious spaces and the “Signature” mark of Joi'
+      vi: 'Trải nghiệm không gian sang trọng và dấu ấn “Signature” từ Joi, nơi từng chi tiết nội thất đều mang đậm chất nghệ thuật và cảm xúc riêng.',
+      en: 'Experience luxurious spaces and the “Signature” mark of Joi, where every interior detail is crafted with artistry and emotion.'
     }
   },
   {
     id: 'hotel',
     image: '/assets/images/joi-hotel.jpg',
-    title: 'JOI HOTEL',
+    tag: { vi: 'DÒNG THƯƠNG HIỆU • KHÁCH SẠN', en: 'BRAND LINE • HOTEL' },
+    title: 'Joi Hotel',
     desc: {
-      vi: 'Trải nghiệm không gian khách sạn với sự phục vụ của đội ngũ lễ tân chuyên nghiệp',
-      en: 'Experience hotel stays with dedicated, professional front-desk hospitality'
+      vi: 'Trải nghiệm không gian khách sạn hiện đại với sự phục vụ của đội ngũ lễ tân chuyên nghiệp 24/7 cùng vị trí trung tâm thuận tiện.',
+      en: 'Experience modern hotel stays with dedicated 24/7 professional front-desk hospitality in prime central locations.'
     }
   },
   {
     id: 'home',
     image: '/assets/images/joi-home.jpg',
-    title: 'JOI HOME',
+    tag: { vi: 'DÒNG THƯƠNG HIỆU • CĂN HỘ & VILLA', en: 'BRAND LINE • HOME & VILLA' },
+    title: 'Joi Home',
     desc: {
-      vi: 'Không gian sống như ở nhà. Trải nghiệm riêng tư, tinh tế với sự hỗ trợ từ xa',
-      en: 'A space that feels like home. Private, refined stays with seamless remote support'
+      vi: 'Không gian sống như ở nhà. Trải nghiệm riêng tư, tinh tế với đầy đủ tiện nghi bếp, ban công và sự hỗ trợ từ xa nhanh chóng.',
+      en: 'A space that feels like home. Private, refined stays with kitchen & balcony amenities and seamless remote support.'
     }
   },
   {
     id: 'partner',
     image: '/assets/images/joi-partner.jpg',
-    title: 'JOI PARTNER',
+    tag: { vi: 'DÒNG THƯƠNG HIỆU • ĐỐI TÁC', en: 'BRAND LINE • PARTNER' },
+    title: 'Joi Partner',
     desc: {
-      vi: 'Trải nghiệm thêm với các đối tác của Joi trên nhiều khu vực',
-      en: 'Discover more stays with Joi’s curated partners across diverse regions'
+      vi: 'Trải nghiệm thêm với các đối tác tuyển chọn của Joi trên nhiều khu vực, đảm bảo tiêu chuẩn dịch vụ và chất lượng đồng bộ.',
+      en: 'Discover more stays with Joi’s curated partners across diverse regions with consistent hospitality standards.'
     }
   }
 ];

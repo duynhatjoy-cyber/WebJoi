@@ -23,15 +23,15 @@ export default function Header({ lang, onChangeLang, onOpenDrawer }) {
           />
         </a>
 
-        <div className="header-right">
-          <nav className="main-nav" aria-label="Primary Navigation">
-            <a href="#booking-bar" className="nav-link">{t.nav_booking}</a>
-            <a href="#experiences" className="nav-link">{t.nav_about}</a>
-            <a href="#experiences" className="nav-link">{t.nav_joi}</a>
-            <a href="#corporate" className="nav-link">{t.nav_corporate}</a>
-            <a href="#experiences" className="nav-link">{t.nav_experience}</a>
-          </nav>
+        <nav className="main-nav" aria-label="Primary Navigation">
+          <a href="#booking-bar" className="nav-link">{t.nav_booking}</a>
+          <a href="#experiences" className="nav-link">{t.nav_about}</a>
+          <a href="#experiences" className="nav-link">{t.nav_joi}</a>
+          <a href="#corporate" className="nav-link">{t.nav_corporate}</a>
+          <a href="#experiences" className="nav-link">{t.nav_experience}</a>
+        </nav>
 
+        <div className="header-right">
           <div className="lang-switch" role="group" aria-label="Language switcher">
             <button
               type="button"

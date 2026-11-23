@@ -70,7 +70,7 @@ export default function CorporateSection({ lang }) {
         <div
           ref={bgRef}
           className="corporate-bg"
-          style={{ backgroundImage: "url('/assets/images/banner-2.jpg')" }}
+          style={{ backgroundImage: "url('/assets/images/corporate-bg.jpg')" }}
         />
         <div className="corporate-overlay" />
 
