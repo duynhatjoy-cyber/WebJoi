@@ -149,30 +149,43 @@ export default function AboutPage({ lang, onGoHome, onOpenBooking }) {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+      </Reveal>
 
-            {/* Mission & Closing Signature */}
-            <div className="about-mission-block">
-              <p className="about-mission-text">
+      {/* Full-width Mission Banner */}
+      <Reveal>
+        <section
+          className="about-mission-banner"
+          style={{ backgroundImage: "url('/assets/images/about-mission-banner.jpg')" }}
+          aria-label="Joi Hospitality Mission"
+        >
+          <div className="about-mission-banner-overlay" />
+          <div className="container about-mission-banner-inner">
+            <div className="about-mission-banner-copy">
+              <p className="about-mission-lead">
                 {lang === 'vi'
-                  ? 'Với sứ mệnh nâng tầm trải nghiệm du lịch tại Vũng Tàu, Joi Hospitality không ngừng học hỏi, hoàn thiện và khám phá những tiềm năng mới. Chúng tôi hướng đến việc trở thành đơn vị vận hành và quản lý dịch vụ lưu trú uy tín, chuyên nghiệp và giàu bản sắc, đồng hành cùng sự phát triển của du lịch địa phương.'
-                  : 'With a mission to elevate travel experiences in Vung Tau, Joi Hospitality continuously learns, refines, and explores new possibilities. We strive to be a trusted, professional, and distinctive hospitality operator and manager, growing alongside local tourism.'}
+                  ? 'Với sứ mệnh nâng tầm trải nghiệm du lịch tại Vũng Tàu,'
+                  : 'With a mission to elevate travel experiences in Vung Tau,'}
               </p>
-              <blockquote className="about-signature">
-                <strong>Joi Hospitality,</strong>
-                <span>
-                  {lang === 'vi'
-                    ? 'Nơi mỗi kỳ nghỉ bắt đầu bằng sự thoải mái, và kết thúc bằng niềm vui.'
-                    : 'Where every getaway begins with comfort, and ends with joy.'}
-                </span>
-              </blockquote>
-            </div>
-
-            <div className="about-cta-row">
-              <button type="button" className="about-cta-btn" onClick={onOpenBooking}>
+              <h2 className="about-mission-heading">
+                {lang === 'vi' ? (
+                  <>
+                    Joi Hospitality, <strong>nơi mỗi kỳ nghỉ bắt đầu bằng sự thoải mái, và kết thúc bằng niềm vui.</strong>
+                  </>
+                ) : (
+                  <>
+                    Joi Hospitality, <strong>where every getaway begins with comfort, and ends with joy.</strong>
+                  </>
+                )}
+              </h2>
+              <p className="about-mission-desc">
+                {lang === 'vi'
+                  ? 'Joi Hospitality không ngừng học hỏi, hoàn thiện và khám phá những tiềm năng mới. Chúng tôi hướng đến việc trở thành đơn vị vận hành và quản lý dịch vụ lưu trú uy tín, chuyên nghiệp và giàu bản sắc, đồng hành cùng sự phát triển của du lịch địa phương.'
+                  : 'Joi Hospitality continuously learns, refines, and explores new possibilities. We strive to be a trusted, professional, and distinctive hospitality operator and manager, growing alongside local tourism.'}
+              </p>
+              <button type="button" className="about-banner-cta" onClick={onOpenBooking}>
                 {lang === 'vi' ? 'Khám phá phòng nghỉ Joi ↗' : 'Explore Joi Stays ↗'}
-              </button>
-              <button type="button" className="about-back-link" onClick={onGoHome}>
-                {lang === 'vi' ? '← Quay về trang chủ' : '← Back to Home'}
               </button>
             </div>
           </div>

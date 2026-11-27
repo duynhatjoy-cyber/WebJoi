@@ -93,7 +93,19 @@ export const I18N = {
     gallery_action_map: 'Mở Google Maps ↗',
     gallery_action_book: 'Đặt phòng ngay →',
     blog_title: 'CHUYỆN NHỎ, CÓ JOI LO!',
-    blog_read_more: 'Xem ngay →'
+    blog_read_more: 'Xem ngay →',
+    auth_login_signup: 'Đăng nhập / Đăng ký',
+    auth_login: 'Đăng nhập',
+    auth_signup: 'Đăng ký',
+    auth_logout: 'Đăng xuất',
+    auth_name: 'Họ và tên',
+    auth_email: 'Email',
+    auth_phone: 'Số điện thoại',
+    auth_password: 'Mật khẩu',
+    auth_nights_stayed: 'đêm đã ở',
+    auth_next_tier: 'Còn {n} đêm để lên hạng {tier}',
+    auth_max_tier: 'Bạn đang ở hạng cao nhất tại Joi Hospitality!',
+    auth_demo_btn: 'Dùng tài khoản mẫu (Gold • 18 đêm)'
   },
   en: {
     nav_booking: 'Booking',
@@ -189,7 +201,19 @@ export const I18N = {
     gallery_action_map: 'Open Google Maps ↗',
     gallery_action_book: 'Go to Booking →',
     blog_title: 'LITTLE THINGS, JOI HAS YOU COVERED!',
-    blog_read_more: 'Read now →'
+    blog_read_more: 'Read now →',
+    auth_login_signup: 'Login / Sign Up',
+    auth_login: 'Login',
+    auth_signup: 'Sign Up',
+    auth_logout: 'Log Out',
+    auth_name: 'Full Name',
+    auth_email: 'Email',
+    auth_phone: 'Phone Number',
+    auth_password: 'Password',
+    auth_nights_stayed: 'nights stayed',
+    auth_next_tier: '{n} more nights to reach {tier}',
+    auth_max_tier: 'You have reached the highest tier at Joi Hospitality!',
+    auth_demo_btn: 'Try Demo Account (Gold • 18 nights)'
   }
 };
 
@@ -577,6 +601,65 @@ export const GALLERY_ITEMS = [
     tag: { vi: 'Ẩm thực', en: 'Dining' }
   }
 ];
+
+export const MEMBER_TIERS = [
+  {
+    id: 'member',
+    name: 'Member',
+    minNights: 0,
+    discount: 0.05,
+    color: '#64748b',
+    perk: {
+      vi: 'Ưu đãi 5% giá phòng thành viên',
+      en: '5% member room rate discount'
+    }
+  },
+  {
+    id: 'silver',
+    name: 'Silver',
+    minNights: 5,
+    discount: 0.08,
+    color: '#94a3b8',
+    perk: {
+      vi: 'Giảm 8% + Check-in sớm từ 12:00',
+      en: '8% off + Early check-in from 12:00'
+    }
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    minNights: 15,
+    discount: 0.12,
+    color: '#e1b262',
+    perk: {
+      vi: 'Giảm 12% + Nâng hạng phòng miễn phí',
+      en: '12% off + Complimentary room upgrade'
+    }
+  },
+  {
+    id: 'platinum',
+    name: 'Platinum',
+    minNights: 30,
+    discount: 0.15,
+    color: '#fed750',
+    perk: {
+      vi: 'Giảm 15% + Late check-out 16:00 & Đón tiễn',
+      en: '15% off + Late check-out 16:00 & Transfer'
+    }
+  }
+];
+
+export function getMemberTier(nights = 0) {
+  let current = MEMBER_TIERS[0];
+  let next = MEMBER_TIERS[1];
+  for (let i = 0; i < MEMBER_TIERS.length; i++) {
+    if (nights >= MEMBER_TIERS[i].minNights) {
+      current = MEMBER_TIERS[i];
+      next = MEMBER_TIERS[i + 1] || null;
+    }
+  }
+  return { current, next };
+}
 
 export const BLOG_POSTS = [
   {

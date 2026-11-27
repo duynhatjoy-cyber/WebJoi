@@ -4,7 +4,7 @@ import {
   Monitor, Bath, Sun, Plus, Minus, ChevronRight, X, Share2, CheckCircle,
   Heart, ArrowUpDown, ChevronDown, Printer, CalendarPlus, Tag, CreditCard
 } from 'lucide-react';
-import { DESTINATION_LISTINGS } from '../data/joiData';
+import { DESTINATION_LISTINGS, getMemberTier } from '../data/joiData';
 import Reveal from './Reveal';
 import './bellhop-be.css';
 
@@ -608,19 +608,22 @@ function BookingSummary({ room, range, guests, nights, subtotal, discount, promo
   );
 }
 
-function Checkout({ room, range, guests, back }) {
+function Checkout({ room, range, guests, user, onAddNights, back }) {
   const [forMe, setForMe] = useState(true);
   const [step, setStep] = useState(1);
-  const [guest, setGuest] = useState({ name: '', email: '' });
+  const [guest, setGuest] = useState({ name: user?.name || '', email: user?.email || '' });
   const [code] = useState(() => `JOI${Math.floor(100000 + Math.random() * 900000)}`);
   const [promo, setPromo] = useState('');
   const [applied, setApplied] = useState(null);
   const [promoMsg, setPromoMsg] = useState('');
 
+  const tierInfo = user ? getMemberTier(user.nightsStayed || 0) : null;
+  const memberDisc = tierInfo ? tierInfo.current.discount : 0;
   const nights = nightsBetween(range[0], range[1]);
   const qty = room.qty || 1;
   const subtotalNum = toNum(room.price) * nights * qty;
-  const discountNum = applied ? Math.round(subtotalNum * applied) : 0;
+  const totalRate = Math.min(0.35, memberDisc + (applied || 0));
+  const discountNum = totalRate ? Math.round(subtotalNum * totalRate) : 0;
   const subtotal = toVnd(subtotalNum);
   const discount = discountNum ? toVnd(discountNum) : null;
   const total = toVnd(subtotalNum - discountNum);
@@ -755,7 +758,16 @@ function Checkout({ room, range, guests, back }) {
                 <button type="button" onClick={applyPromo}>Áp dụng</button>
               </div>
               {promoMsg && <small className={`promoMsg${applied ? ' ok' : ' err'}`}>{promoMsg}</small>}
-              <button type="button" className="continue" onClick={() => setStep(3)}>
+              <button
+                type="button"
+                className="continue"
+                onClick={() => {
+                  if (user && onAddNights) {
+                    onAddNights(nights * qty);
+                  }
+                  setStep(3);
+                }}
+              >
                 Xác nhận thanh toán
               </button>
             </div>
@@ -891,7 +903,7 @@ const parseInitialRange = (initialSearch) => {
   return [tomorrow, checkout];
 };
 
-export default function BookingEnginePage({ initialSearch, onBackHome }) {
+export default function BookingEnginePage({ initialSearch, user, onAddNights, onBackHome }) {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [checkout, setCheckout] = useState(null);
@@ -929,7 +941,14 @@ export default function BookingEnginePage({ initialSearch, onBackHome }) {
   return (
     <div className="bellhop-be-root">
       {checkout ? (
-        <Checkout room={checkout} range={range} guests={guests} back={() => setCheckout(null)} />
+        <Checkout
+          room={checkout}
+          range={range}
+          guests={guests}
+          user={user}
+          onAddNights={onAddNights}
+          back={() => setCheckout(null)}
+        />
       ) : (
         <>
           <header className="siteHeader">

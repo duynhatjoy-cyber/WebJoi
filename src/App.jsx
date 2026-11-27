@@ -11,18 +11,119 @@ import BlogSection from './components/BlogSection';
 import BookingEnginePage from './components/BookingEnginePage';
 import AboutPage from './components/AboutPage';
 import ResultsModal from './components/ResultsModal';
+import AuthModal from './components/AuthModal';
+import JoiHospitalityPage from './components/JoiHospitalityPage';
+import BrandDetailPage from './components/BrandDetailPage';
 import Footer from './components/Footer';
 import Reveal from './components/Reveal';
 import { COLLECTIONS, DESTINATION_LISTINGS } from './data/joiData';
 
+const CURRENT_USER_KEY = 'joi_current_user';
+const USERS_KEY = 'joi_loyalty_users';
+
 const formatISO = (date) => date.toISOString().split('T')[0];
 
+const BRAND_PATHS = {
+  '/joi-boutique': 'boutique',
+  '/joi-hotel': 'hotel',
+  '/joi-home': 'home',
+  '/joi-partner': 'partner'
+};
+
+function getDefaultBookingDates() {
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const checkout = new Date(today);
+  checkout.setDate(today.getDate() + 3);
+  return { checkin: formatISO(tomorrow), checkout: formatISO(checkout) };
+}
+
+function parseLocationState() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const hash = window.location.hash ? window.location.hash.slice(1) : '';
+
+  if (path === '/ve-chung-toi' || path === '/about') {
+    return { page: 'about', brandId: 'boutique', booking: null, sectionId: hash };
+  }
+  if (path === '/joi-hospitality' || path === '/brands') {
+    return { page: 'hospitality', brandId: 'boutique', booking: null, sectionId: hash };
+  }
+  if (BRAND_PATHS[path]) {
+    return { page: 'brand-detail', brandId: BRAND_PATHS[path], booking: null, sectionId: hash };
+  }
+  if (path === '/dat-phong' || path === '/booking') {
+    const qs = new URLSearchParams(window.location.search);
+    const defaults = getDefaultBookingDates();
+    return {
+      page: 'home',
+      brandId: 'boutique',
+      sectionId: '',
+      booking: {
+        destination: qs.get('destination') || 'all',
+        checkin: qs.get('checkin') || defaults.checkin,
+        checkout: qs.get('checkout') || defaults.checkout,
+        totalGuests: Number(qs.get('guests')) || 2,
+        rooms: Number(qs.get('rooms')) || 1,
+        category: qs.get('category') || 'all'
+      }
+    };
+  }
+  return { page: 'home', brandId: 'boutique', booking: null, sectionId: hash };
+}
+
+function buildPageUrl(page, sectionId, brandId) {
+  if (page === 'about') return '/ve-chung-toi';
+  if (page === 'hospitality') return '/joi-hospitality';
+  if (page === 'brand-detail') return `/joi-${brandId || 'boutique'}`;
+  return sectionId ? `/#${sectionId}` : '/';
+}
+
 export default function App() {
+  const [initialRoute] = useState(() => parseLocationState());
   const [lang, setLang] = useState('vi');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalData, setModalData] = useState(null);
-  const [bookingSearch, setBookingSearch] = useState(null);
-  const [activePage, setActivePage] = useState('home');
+  const [bookingSearch, setBookingSearch] = useState(initialRoute.booking);
+  const [activePage, setActivePage] = useState(initialRoute.page);
+  const [brandDetailId, setBrandDetailId] = useState(initialRoute.brandId);
+  const [authModal, setAuthModal] = useState({ open: false, tab: 'login' });
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLoginSuccess = (loggedUser) => {
+    setUser(loggedUser);
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(loggedUser));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem(CURRENT_USER_KEY);
+  };
+
+  const handleAddNights = (addedNights) => {
+    if (!user) return;
+    const updatedUser = {
+      ...user,
+      nightsStayed: (user.nightsStayed || 0) + addedNights
+    };
+    setUser(updatedUser);
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
+    try {
+      const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      const nextUsers = users.map((u) =>
+        u.email === updatedUser.email ? updatedUser : u
+      );
+      localStorage.setItem(USERS_KEY, JSON.stringify(nextUsers));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   useEffect(() => {
     document.documentElement.lang = lang === 'vi' ? 'vi' : 'en';
@@ -77,9 +178,15 @@ export default function App() {
       if (!link) return;
       const id = link.getAttribute('href').slice(1);
       if (!id) return;
-      const targetEl = document.getElementById(id);
-      if (!targetEl) return;
       e.preventDefault();
+      const targetEl = document.getElementById(id);
+      if (!targetEl) {
+        navigateToPage('home', id);
+        return;
+      }
+      if (window.location.pathname === '/' || window.location.pathname === '') {
+        window.history.pushState(null, '', `/#${id}`);
+      }
       const scrollMargin = parseFloat(getComputedStyle(targetEl).scrollMarginTop) || 0;
       const top = targetEl.getBoundingClientRect().top + window.scrollY - scrollMargin;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -110,14 +217,59 @@ export default function App() {
     };
   }, [drawerOpen, modalData]);
 
+  useEffect(() => {
+    if (initialRoute.sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(initialRoute.sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+
+    const handlePopState = () => {
+      const next = parseLocationState();
+      setActivePage(next.page);
+      setBrandDetailId(next.brandId);
+      setBookingSearch(next.booking);
+      if (next.sectionId) {
+        setTimeout(() => {
+          const el = document.getElementById(next.sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [initialRoute.sectionId]);
+
   const openBookingEngine = (params) => {
+    const qs = new URLSearchParams();
+    if (params.destination) qs.set('destination', params.destination);
+    if (params.checkin) qs.set('checkin', params.checkin);
+    if (params.checkout) qs.set('checkout', params.checkout);
+    if (params.totalGuests) qs.set('guests', String(params.totalGuests));
+    if (params.rooms) qs.set('rooms', String(params.rooms));
+    if (params.category) qs.set('category', params.category);
+    const nextUrl = `/dat-phong?${qs.toString()}`;
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
     setBookingSearch(params);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateToPage = (page, sectionId) => {
+  const navigateToPage = (page, sectionId, brandId = brandDetailId) => {
+    if (page === 'brand-detail' && brandId) {
+      setBrandDetailId(brandId);
+    }
     setActivePage(page);
     setBookingSearch(null);
+    const nextUrl = buildPageUrl(page, sectionId, brandId);
+    if (window.location.pathname + window.location.hash !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
     if (sectionId) {
       setTimeout(() => {
         const el = document.getElementById(sectionId);
@@ -178,9 +330,10 @@ export default function App() {
         <BookingEnginePage
           lang={lang}
           initialSearch={bookingSearch}
+          user={user}
+          onAddNights={handleAddNights}
           onBackHome={() => {
-            setBookingSearch(null);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            navigateToPage('home');
           }}
         />
       ) : (
@@ -191,6 +344,9 @@ export default function App() {
             onOpenDrawer={() => setDrawerOpen(true)}
             activePage={activePage}
             onNavigate={navigateToPage}
+            user={user}
+            onOpenAuth={(tab = 'login') => setAuthModal({ open: true, tab })}
+            onLogout={handleLogout}
           />
 
           <NavDrawer
@@ -200,6 +356,9 @@ export default function App() {
             onClose={() => setDrawerOpen(false)}
             onOpenCollection={handleOpenCollection}
             onNavigate={navigateToPage}
+            user={user}
+            onOpenAuth={(tab = 'login') => setAuthModal({ open: true, tab })}
+            onLogout={handleLogout}
           />
 
           {activePage === 'about' ? (
@@ -222,6 +381,53 @@ export default function App() {
                 });
               }}
             />
+          ) : activePage === 'hospitality' ? (
+            <JoiHospitalityPage
+              lang={lang}
+              onExploreBrand={(brandId) => {
+                navigateToPage('brand-detail', null, brandId);
+              }}
+              onOpenCollection={handleOpenCollection}
+              onOpenBooking={(categoryId = 'all') => {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+                const checkout = new Date(today);
+                checkout.setDate(today.getDate() + 3);
+                openBookingEngine({
+                  destination: 'all',
+                  checkin: formatISO(tomorrow),
+                  checkout: formatISO(checkout),
+                  totalGuests: 2,
+                  rooms: 1,
+                  category: categoryId
+                });
+              }}
+            />
+          ) : activePage === 'brand-detail' ? (
+            <BrandDetailPage
+              brandId={brandDetailId}
+              lang={lang}
+              onBackToBrands={() => navigateToPage('hospitality')}
+              onSelectBrand={(brandId) => {
+                navigateToPage('brand-detail', null, brandId);
+              }}
+              onOpenBooking={(categoryId = 'all', area = 'all') => {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+                const checkout = new Date(today);
+                checkout.setDate(today.getDate() + 3);
+                openBookingEngine({
+                  destination: area,
+                  checkin: formatISO(tomorrow),
+                  checkout: formatISO(checkout),
+                  totalGuests: 2,
+                  rooms: 1,
+                  category: categoryId
+                });
+              }}
+            />
           ) : (
             <main>
               <HeroBanner lang={lang} onSearch={handleSearch} />
@@ -240,6 +446,14 @@ export default function App() {
             modalData={modalData}
             lang={lang}
             onClose={() => setModalData(null)}
+          />
+
+          <AuthModal
+            open={authModal.open}
+            initialTab={authModal.tab}
+            lang={lang}
+            onClose={() => setAuthModal((p) => ({ ...p, open: false }))}
+            onLoginSuccess={handleLoginSuccess}
           />
         </>
       )}
