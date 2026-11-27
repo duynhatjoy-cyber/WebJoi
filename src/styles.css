@@ -3984,8 +3984,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(14, 32, 45, 0.65);
-  backdrop-filter: blur(5px);
+  background: rgba(14, 32, 45, 0.45);
   z-index: 999;
   display: none;
   align-items: center;

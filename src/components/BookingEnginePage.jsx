@@ -10,11 +10,11 @@ import './bellhop-be.css';
 
 const JOI_GALLERY = [
   { src: '/assets/images/banner-1.jpg', cat: 'Joi Boutique' },
-  { src: '/assets/images/joi-boutique.jpg', cat: 'Joi Boutique' },
-  { src: '/assets/images/joi-hotel.jpg', cat: 'Joi Hotel' },
+  { src: '/assets/images/brand-boutique.jpg', cat: 'Joi Boutique' },
+  { src: '/assets/images/brand-hotel.jpg', cat: 'Joi Hotel' },
   { src: '/assets/images/banner-2.jpg', cat: 'Joi Hotel' },
-  { src: '/assets/images/joi-home.jpg', cat: 'Joi Home' },
-  { src: '/assets/images/joi-partner.jpg', cat: 'Joi Partner' }
+  { src: '/assets/images/brand-home.jpg', cat: 'Joi Home' },
+  { src: '/assets/images/brand-partner.jpg', cat: 'Joi Partner' }
 ];
 
 const EXTRA_META = {
@@ -91,8 +91,8 @@ function RoomCardGallery({ first, badge, right }) {
     '/assets/images/banner-1.jpg',
     '/assets/images/banner-2.jpg',
     '/assets/images/banner-3.jpg',
-    '/assets/images/joi-boutique.jpg',
-    '/assets/images/joi-home.jpg'
+    '/assets/images/brand-boutique.jpg',
+    '/assets/images/brand-home.jpg'
   ].filter((x, i, a) => a.indexOf(x) === i);
   const [slide, setSlide] = useState(0);
   const move = (e, n) => {
@@ -375,8 +375,8 @@ function RoomDetail({ r, close, onBook, guestCount }) {
     '/assets/images/banner-1.jpg',
     '/assets/images/banner-2.jpg',
     '/assets/images/banner-3.jpg',
-    '/assets/images/joi-boutique.jpg',
-    '/assets/images/joi-home.jpg'
+    '/assets/images/brand-boutique.jpg',
+    '/assets/images/brand-home.jpg'
   ].filter((x, i, a) => a.indexOf(x) === i);
   const move = (n) => setSlide((slide + n + pics.length) % pics.length);
   const over = guestCount > r.cap;
@@ -815,10 +815,10 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
 
 function HotelImageGrid({ open }) {
   const small = [
-    '/assets/images/joi-boutique.jpg',
-    '/assets/images/joi-hotel.jpg',
-    '/assets/images/joi-home.jpg',
-    '/assets/images/joi-partner.jpg',
+    '/assets/images/brand-boutique.jpg',
+    '/assets/images/brand-hotel.jpg',
+    '/assets/images/brand-home.jpg',
+    '/assets/images/brand-partner.jpg',
     '/assets/images/exp-boutique.jpg'
   ];
   return (
@@ -842,10 +842,10 @@ function PhotoGallery({ close }) {
   const [category, setCategory] = useState('Tất cả');
   const cats = [
     ['Tất cả', '/assets/images/banner-1.jpg', '6'],
-    ['Joi Boutique', '/assets/images/joi-boutique.jpg', '2'],
-    ['Joi Hotel', '/assets/images/joi-hotel.jpg', '2'],
-    ['Joi Home', '/assets/images/joi-home.jpg', '1'],
-    ['Joi Partner', '/assets/images/joi-partner.jpg', '1']
+    ['Joi Boutique', '/assets/images/brand-boutique.jpg', '2'],
+    ['Joi Hotel', '/assets/images/brand-hotel.jpg', '2'],
+    ['Joi Home', '/assets/images/brand-home.jpg', '1'],
+    ['Joi Partner', '/assets/images/brand-partner.jpg', '1']
   ];
   const visiblePics =
     category === 'Tất cả' ? JOI_GALLERY : JOI_GALLERY.filter((p) => p.cat === category);

@@ -5,7 +5,7 @@ import Reveal from './Reveal';
 const PILLARS = [
   {
     id: 'relax',
-    img: '/assets/images/about-1.jpg',
+    img: '/assets/images/brand-boutique.jpg',
     title: { vi: 'Thư giãn trọn vẹn', en: 'Relax comfortably' },
     sub: {
       vi: 'trong những không gian được thiết kế chỉn chu.',
@@ -14,7 +14,7 @@ const PILLARS = [
   },
   {
     id: 'belong',
-    img: '/assets/images/about-2.jpg',
+    img: '/assets/images/brand-home.jpg',
     title: { vi: 'Sống trọn & gắn kết', en: 'Feel alive & belong' },
     sub: {
       vi: 'trong môi trường ấm áp, gần gũi và kết nối.',
@@ -23,7 +23,7 @@ const PILLARS = [
   },
   {
     id: 'care',
-    img: '/assets/images/about-3.jpg',
+    img: '/assets/images/brand-hotel.jpg',
     title: { vi: 'Cảm nhận sự tận tâm', en: 'Experience genuine care' },
     sub: {
       vi: 'từ đội ngũ Joi, thân thuộc như đang ở nhà.',
@@ -32,7 +32,7 @@ const PILLARS = [
   },
   {
     id: 'wonder',
-    img: '/assets/images/about-4.jpg',
+    img: '/assets/images/brand-partner.jpg',
     title: { vi: 'Tận hưởng khoảnh khắc bất ngờ', en: 'Enjoy surprising moments of wonder' },
     sub: {
       vi: 'để mỗi chuyến đi trở thành kỷ niệm đáng nhớ.',

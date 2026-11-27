@@ -244,7 +244,7 @@ export const BANNER_SLIDES = [
 export const COLLECTIONS = [
   {
     id: 'boutique',
-    image: '/assets/images/joi-boutique.jpg',
+    image: '/assets/images/brand-boutique.jpg',
     tag: { vi: 'DÒNG THƯƠNG HIỆU • SIGNATURE', en: 'BRAND LINE • SIGNATURE' },
     title: 'Joi Boutique',
     desc: {
@@ -254,7 +254,7 @@ export const COLLECTIONS = [
   },
   {
     id: 'hotel',
-    image: '/assets/images/joi-hotel.jpg',
+    image: '/assets/images/brand-hotel.jpg',
     tag: { vi: 'DÒNG THƯƠNG HIỆU • KHÁCH SẠN', en: 'BRAND LINE • HOTEL' },
     title: 'Joi Hotel',
     desc: {
@@ -264,7 +264,7 @@ export const COLLECTIONS = [
   },
   {
     id: 'home',
-    image: '/assets/images/joi-home.jpg',
+    image: '/assets/images/brand-home.jpg',
     tag: { vi: 'DÒNG THƯƠNG HIỆU • CĂN HỘ & VILLA', en: 'BRAND LINE • HOME & VILLA' },
     title: 'Joi Home',
     desc: {
@@ -274,7 +274,7 @@ export const COLLECTIONS = [
   },
   {
     id: 'partner',
-    image: '/assets/images/joi-partner.jpg',
+    image: '/assets/images/brand-partner.jpg',
     tag: { vi: 'DÒNG THƯƠNG HIỆU • ĐỐI TÁC', en: 'BRAND LINE • PARTNER' },
     title: 'Joi Partner',
     desc: {
@@ -295,7 +295,7 @@ export const PROPERTIES = [
       en: 'Luxurious signature suite crafted with Joi’s bespoke aesthetic.'
     },
     price: '3.600.000đ',
-    img: '/assets/images/joi-boutique.jpg'
+    img: '/assets/images/brand-boutique.jpg'
   },
   {
     collection: 'hotel',
@@ -307,7 +307,7 @@ export const PROPERTIES = [
       en: 'Full-service urban hotel with 24/7 professional concierge and reception.'
     },
     price: '2.850.000đ',
-    img: '/assets/images/joi-hotel.jpg'
+    img: '/assets/images/brand-hotel.jpg'
   },
   {
     collection: 'home',
@@ -319,7 +319,7 @@ export const PROPERTIES = [
       en: 'Private, refined serviced living with responsive remote assistance.'
     },
     price: '2.450.000đ',
-    img: '/assets/images/joi-home.jpg'
+    img: '/assets/images/brand-home.jpg'
   },
   {
     collection: 'partner',
@@ -331,7 +331,7 @@ export const PROPERTIES = [
       en: 'Curated partner destination within the Joi Hospitality network.'
     },
     price: '4.200.000đ',
-    img: '/assets/images/joi-partner.jpg'
+    img: '/assets/images/brand-partner.jpg'
   }
 ];
 
@@ -374,7 +374,7 @@ export const DESTINATION_LISTINGS = [
     },
     priceValue: 3600000,
     price: '3.600.000đ',
-    img: '/assets/images/joi-boutique.jpg'
+    img: '/assets/images/brand-boutique.jpg'
   },
   {
     id: 'jb-baisau',
@@ -410,7 +410,7 @@ export const DESTINATION_LISTINGS = [
     },
     priceValue: 1850000,
     price: '1.850.000đ',
-    img: '/assets/images/joi-hotel.jpg'
+    img: '/assets/images/brand-hotel.jpg'
   },
   {
     id: 'jh-anthony',
@@ -464,7 +464,7 @@ export const DESTINATION_LISTINGS = [
     },
     priceValue: 4800000,
     price: '4.800.000đ',
-    img: '/assets/images/joi-home.jpg'
+    img: '/assets/images/brand-home.jpg'
   },
   {
     id: 'jhome-beachfront',
@@ -500,7 +500,7 @@ export const DESTINATION_LISTINGS = [
     },
     priceValue: 3100000,
     price: '3.100.000đ',
-    img: '/assets/images/joi-partner.jpg'
+    img: '/assets/images/brand-partner.jpg'
   },
   {
     id: 'jp-kimminhapt',
@@ -706,7 +706,7 @@ export const BLOG_POSTS = [
   },
   {
     id: 'blog-3',
-    img: '/assets/images/joi-home.jpg',
+    img: '/assets/images/brand-home.jpg',
     date: '05/12/2025',
     badge: {
       vi: 'Q : Joi có phòng giặt ủi không?',
@@ -727,7 +727,7 @@ export const BLOG_POSTS = [
   },
   {
     id: 'blog-4',
-    img: '/assets/images/joi-boutique.jpg',
+    img: '/assets/images/brand-boutique.jpg',
     date: '08/12/2025',
     badge: {
       vi: 'Q : Joi có máy chiếu / Smart TV không?',
