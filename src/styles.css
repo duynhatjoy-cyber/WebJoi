@@ -633,6 +633,51 @@ select {
   }
 }
 
+@media (max-width: 959px) {
+  .booking-bar-slot.is-docked .booking-bar {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100vw - 24px);
+    max-width: 420px;
+    z-index: 95;
+    padding: 8px 10px;
+    gap: 6px 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(22, 42, 61, 0.12);
+    box-shadow: 0 10px 28px rgba(22, 42, 61, 0.2);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    animation: bookingDockSlide 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .booking-bar-slot.is-docked .booking-divider {
+    display: none;
+  }
+
+  .booking-bar-slot.is-docked .field-label {
+    display: none;
+  }
+
+  .booking-bar-slot.is-docked .booking-field {
+    padding: 2px 4px;
+  }
+
+  .booking-bar-slot.is-docked .booking-field select,
+  .booking-bar-slot.is-docked .date-trigger,
+  .booking-bar-slot.is-docked .guest-trigger {
+    font-size: 12px;
+  }
+
+  .booking-bar-slot.is-docked .booking-submit {
+    margin-top: 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+}
+
 .booking-bar {
   width: 100%;
   background: #ffffff;
@@ -1873,8 +1918,21 @@ select {
 @media (max-width: 760px) {
   .corp-modal {
     grid-template-columns: 1fr;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    border-radius: 16px;
+  }
+
+  .corp-modal-left {
+    padding: 26px 20px;
+  }
+
+  .corp-modal-right {
+    padding: 22px 20px;
+  }
+
+  .corp-modal-heading {
+    font-size: 21px;
   }
 
   .corp-field-row {
@@ -2460,8 +2518,21 @@ select {
 @media (max-width: 760px) {
   .corp-modal {
     grid-template-columns: 1fr;
-    max-height: 90vh;
+    max-height: 90dvh;
     overflow-y: auto;
+    border-radius: 16px;
+  }
+
+  .corp-modal-left {
+    padding: 26px 20px;
+  }
+
+  .corp-modal-right {
+    padding: 22px 20px;
+  }
+
+  .corp-modal-heading {
+    font-size: 21px;
   }
 
   .corp-field-row {
@@ -3478,6 +3549,7 @@ select {
 /* ================= COMPREHENSIVE MOBILE RESPONSIVE FIXES ================= */
 html,
 body {
+  max-width: 100%;
   overflow-x: clip;
 }
 
@@ -3501,37 +3573,69 @@ body {
   }
 
   .hero-banner {
-    min-height: 100svh;
+    min-height: 82svh;
     aspect-ratio: auto;
     max-height: none;
   }
 
   .hero-center {
-    padding: 96px 16px 68px;
-    gap: 20px;
+    padding: 76px 14px 40px;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .booking-bar-slot {
     min-height: auto;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
   }
 
   .booking-bar {
     grid-template-columns: 1fr;
-    padding: 16px;
-    gap: 12px;
-    border-radius: 16px;
+    padding: 10px 12px;
+    gap: 4px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 100%;
   }
 
-  .field-divider {
+  .booking-field {
+    min-width: 0;
+    width: 100%;
+    padding: 2px 0;
+    gap: 2px;
+  }
+
+  .booking-field label {
+    font-size: 9.5px;
+    margin-bottom: 1px;
+  }
+
+  .booking-field select,
+  .date-trigger,
+  .guest-trigger {
+    font-size: 13px;
+    min-height: 24px;
+    padding: 1px 0;
+  }
+
+  .field-divider,
+  .booking-divider {
     width: 100%;
     height: 1px;
-    margin: 0;
+    margin: 1px 0;
+    opacity: 0.65;
   }
 
   .booking-submit {
     width: 100%;
     justify-content: center;
-    padding: 14px 20px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    border-radius: 10px;
+    margin-top: 2px;
   }
 
   .date-trigger {
@@ -3985,7 +4089,7 @@ body {
   position: fixed;
   inset: 0;
   background: rgba(14, 32, 45, 0.45);
-  z-index: 999;
+  z-index: 9999;
   display: none;
   align-items: center;
   justify-content: center;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { I18N } from '../data/joiData';
 
 export default function CorporateSection({ lang }) {
@@ -83,7 +84,7 @@ export default function CorporateSection({ lang }) {
         </div>
       </section>
 
-      {modalOpen && (
+      {modalOpen && createPortal(
         <div
           className="modal-backdrop open"
           onClick={(e) => {
@@ -201,7 +202,8 @@ export default function CorporateSection({ lang }) {
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
