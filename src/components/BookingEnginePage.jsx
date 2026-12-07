@@ -671,7 +671,9 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
     <div className="checkout">
       <header className="checkoutHead">
         <button type="button" onClick={back}>← Quay lại</button>
-        <a className="logo">JOI<span>HOSPITALITY</span></a>
+        <a className="logo" onClick={back} style={{ cursor: 'pointer' }}>
+          <img src="/assets/images/joi-logo.png" alt="Joi Hospitality" className="be-logo-img" />
+        </a>
         <span>Thanh toán an toàn</span>
       </header>
       <div className="steps">
@@ -958,8 +960,8 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
                   ← Trang chủ
                 </button>
               )}
-              <a className="logo" onClick={onBackHome}>
-                JOI<span>HOSPITALITY</span>
+              <a className="logo" onClick={onBackHome} style={{ cursor: 'pointer' }}>
+                <img src="/assets/images/joi-logo.png" alt="Joi Hospitality" className="be-logo-img" />
               </a>
               <p></p>
             </div>
@@ -998,7 +1000,7 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
                 <div className="stars">★ ★ ★ ★ ★</div>
                 <p className="hotelAddress">
                   <MapPin />
-                  Bãi Trước &amp; Bãi Sau, TP. Vũng Tàu · TP. Hồ Chí Minh · Đà Lạt ·{' '}
+                  Bãi Trước, Bãi Sau &amp; Trung Tâm, TP. Vũng Tàu ·{' '}
                   <button type="button" className="linkBtn" onClick={() => goTo('location')}>
                     Xem trên bản đồ
                   </button>
@@ -1008,7 +1010,7 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
                 <p>
                   <b>📍 Hệ sinh thái lưu trú Joi</b>
                   <br />
-                  Kết nối các dòng thương hiệu Joi Boutique, Joi Hotel, Joi Home và Joi Partner tại Vũng Tàu, TP. Hồ Chí Minh và Đà Lạt.
+                  Kết nối các dòng thương hiệu Joi Boutique, Joi Hotel, Joi Home và Joi Partner tại TP. Vũng Tàu.
                   <br />
                   Không gian tinh tế, vị trí thuận tiện và đội ngũ tận tâm 24/7.
                   {more && (

@@ -287,9 +287,9 @@ export const COLLECTIONS = [
 export const PROPERTIES = [
   {
     collection: 'boutique',
-    dest: 'hoian',
-    name: 'Joi Boutique Signature',
-    location: { vi: 'Quận 1, TP. Hồ Chí Minh', en: 'District 1, Ho Chi Minh City' },
+    dest: 'bai-truoc',
+    name: 'Joi Boutique Bãi Trước',
+    location: { vi: '04 Thống Nhất, Bãi Trước, Vũng Tàu', en: '04 Thong Nhat, Front Beach, Vung Tau' },
     desc: {
       vi: 'Không gian sang trọng mang dấu ấn “Signature” độc bản từ Joi.',
       en: 'Luxurious signature suite crafted with Joi’s bespoke aesthetic.'
@@ -299,38 +299,38 @@ export const PROPERTIES = [
   },
   {
     collection: 'hotel',
-    dest: 'hanoi',
+    dest: 'trung-tam',
     name: 'Joi Hotel Central',
-    location: { vi: 'Hoàn Kiếm, Hà Nội', en: 'Hoan Kiem, Hanoi' },
+    location: { vi: '07 Tạ Uyên, Trung Tâm, Vũng Tàu', en: '07 Ta Uyen, City Center, Vung Tau' },
     desc: {
       vi: 'Khách sạn tiêu chuẩn cao với đội ngũ lễ tân phục vụ 24/7.',
       en: 'Full-service urban hotel with 24/7 professional concierge and reception.'
     },
-    price: '2.850.000đ',
+    price: '2.450.000đ',
     img: '/assets/images/brand-hotel.jpg'
   },
   {
     collection: 'home',
-    dest: 'danang',
-    name: 'Joi Home Riverside',
-    location: { vi: 'Sơn Trà, Đà Nẵng', en: 'Son Tra, Da Nang' },
+    dest: 'bai-truoc',
+    name: 'Joi Home The Hidden Villa',
+    location: { vi: '69/9 Phan Chu Trinh, Vũng Tàu', en: '69/9 Phan Chu Trinh, Vung Tau' },
     desc: {
-      vi: 'Căn hộ dịch vụ riêng tư, tinh tế cùng hỗ trợ từ xa linh hoạt.',
-      en: 'Private, refined serviced living with responsive remote assistance.'
+      vi: 'Không gian sống riêng tư, tinh tế cùng hỗ trợ từ xa linh hoạt.',
+      en: 'Private, refined living with responsive remote assistance.'
     },
-    price: '2.450.000đ',
+    price: '4.800.000đ',
     img: '/assets/images/brand-home.jpg'
   },
   {
     collection: 'partner',
-    dest: 'phuquoc',
-    name: 'Joi Partner Retreat',
-    location: { vi: 'Bãi Trường, Phú Quốc', en: 'Long Beach, Phu Quoc' },
+    dest: 'bai-sau',
+    name: 'Kim Minh Boutique',
+    location: { vi: 'Bãi Sau, TP. Vũng Tàu', en: 'Back Beach, Vung Tau' },
     desc: {
       vi: 'Điểm đến tuyển chọn từ hệ thống đối tác uy tín của Joi.',
       en: 'Curated partner destination within the Joi Hospitality network.'
     },
-    price: '4.200.000đ',
+    price: '3.100.000đ',
     img: '/assets/images/brand-partner.jpg'
   }
 ];
@@ -434,15 +434,15 @@ export const DESTINATION_LISTINGS = [
     id: 'jh-central',
     collection: 'hotel',
     category: 'hotel',
-    city: 'hcm',
+    city: 'vung-tau',
     area: 'trung-tam',
-    areaLabel: { vi: 'Trung Tâm, TP.HCM', en: 'City Center, HCMC' },
+    areaLabel: { vi: '07 Tạ Uyên, Trung Tâm, Vũng Tàu', en: '07 Ta Uyen, City Center, Vung Tau' },
     name: 'Joi Hotel Central',
     roomType: { vi: 'Hạng Premier City View', en: 'Premier City View' },
     maxGuests: 2,
     desc: {
-      vi: 'Không gian lưu trú trung tâm TP.HCM thuận tiện cho công tác & nghỉ dưỡng.',
-      en: 'Central Ho Chi Minh City stay tailored for business and leisure.'
+      vi: 'Không gian lưu trú trung tâm Vũng Tàu thuận tiện cho công tác & nghỉ dưỡng.',
+      en: 'Central Vung Tau stay tailored for business and leisure.'
     },
     priceValue: 2450000,
     price: '2.450.000đ',
@@ -470,15 +470,15 @@ export const DESTINATION_LISTINGS = [
     id: 'jhome-beachfront',
     collection: 'home',
     category: 'home',
-    city: 'da-lat',
-    area: 'trung-tam',
-    areaLabel: { vi: 'Trung Tâm, Đà Lạt', en: 'City Center, Da Lat' },
-    name: 'Joi Home Beachfront & Pine',
+    city: 'vung-tau',
+    area: 'bai-truoc',
+    areaLabel: { vi: '136 Hạ Long, Bãi Trước, Vũng Tàu', en: '136 Ha Long, Front Beach, Vung Tau' },
+    name: 'Joi Home Beachfront',
     roomType: { vi: 'Hạng Studio Balcony (3 khách)', en: 'Studio Balcony (3 guests)' },
     maxGuests: 3,
     desc: {
-      vi: 'Studio ban công thoáng sáng, đầy đủ tiện nghi tự phục vụ như ở nhà.',
-      en: 'Bright balcony studio with full self-catering home comforts.'
+      vi: 'Không gian hướng biển đường Hạ Long thoáng sáng, đầy đủ tiện nghi tự phục vụ như ở nhà.',
+      en: 'Bright seafront studio on Ha Long street with full self-catering home comforts.'
     },
     priceValue: 2200000,
     price: '2.200.000đ',

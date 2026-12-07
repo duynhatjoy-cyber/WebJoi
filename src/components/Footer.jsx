@@ -4,6 +4,7 @@ export default function Footer({ lang }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackText, setFeedbackText] = useState('');
+  const [contactOpen, setContactOpen] = useState(false);
 
   const handleFeedbackSubmit = (e) => {
     e.preventDefault();
@@ -172,48 +173,69 @@ export default function Footer({ lang }) {
           </div>
         </div>
 
-        {/* Floating Always-Visible Contact Icons (Messenger, Zalo, Call) + Back to Top */}
+        {/* Collapsible Floating Contact Icon -> Expands Messenger, Zalo, Call + Back to Top */}
         <div className="footer-floating-actions">
-          <div className="contact-stack" aria-label="Kênh liên hệ nhanh">
-            <a
-              href="https://m.me/joihospitality"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="fab-contact mess"
-              aria-label="Messenger"
-              title="Messenger"
-            >
-              <span className="fab-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.91 1.45 5.5 3.72 7.2V22l3.4-1.87c.91.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2zm1 12.43l-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z" />
-                </svg>
-              </span>
-            </a>
+          {contactOpen && (
+            <div className="contact-stack open" aria-label="Kênh liên hệ nhanh">
+              <a
+                href="https://m.me/joihospitality"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fab-contact mess"
+                aria-label="Messenger"
+                title="Messenger"
+              >
+                <span className="fab-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.91 1.45 5.5 3.72 7.2V22l3.4-1.87c.91.25 1.88.39 2.88.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2zm1 12.43l-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z" />
+                  </svg>
+                </span>
+              </a>
 
-            <a
-              href="https://zalo.me/0763461843"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="fab-contact zalo"
-              aria-label="Zalo"
-              title="Zalo"
-            >
-              <span className="fab-circle fab-zalo-text">Zalo</span>
-            </a>
+              <a
+                href="https://zalo.me/0763461843"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fab-contact zalo"
+                aria-label="Zalo"
+                title="Zalo"
+              >
+                <span className="fab-circle fab-zalo-text">Zalo</span>
+              </a>
 
-            <a
-              href="tel:0763461843"
-              className="fab-contact call"
-              aria-label="Call 076 346 1843"
-              title="076 346 1843"
-            >
-              <span className="fab-circle">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-              </span>
-            </a>
-          </div>
+              <a
+                href="tel:0763461843"
+                className="fab-contact call"
+                aria-label="Call 076 346 1843"
+                title="076 346 1843"
+              >
+                <span className="fab-circle">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+              </a>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className={`fab-contact-toggle${contactOpen ? ' open' : ''}`}
+            aria-expanded={contactOpen}
+            aria-label={lang === 'vi' ? 'Liên hệ nhanh' : 'Quick Contact'}
+            title={lang === 'vi' ? 'Liên hệ nhanh' : 'Quick Contact'}
+            onClick={() => setContactOpen((prev) => !prev)}
+          >
+            {contactOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            )}
+          </button>
 
           <a href="#banner" className="scroll-top-btn" aria-label="Lên đầu trang">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
