@@ -189,10 +189,6 @@ footer{grid-template-columns:1fr}footer>div{justify-content:start}footer small{g
   will-change: transform;
   transform: translateZ(0);
 }
-.bellhop-be-root .room {
-  contain: layout style;
-  transform: translateZ(0);
-}
 .bellhop-be-root .mapEmbed {
   transform: translateZ(0);
 }
@@ -258,5 +254,1770 @@ footer{grid-template-columns:1fr}footer>div{justify-content:start}footer small{g
     padding: 9px 14px;
     font-size: 13px;
     border-radius: 10px;
+  }
+}
+
+
+/* =========================================================
+   STT 5: RATE PLANS, MULTI-ROOM CART & SUMMARY SIDEBAR
+========================================================= */
+.bellhop-be-root .bookingRoomsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 22px;
+}
+
+.bellhop-be-root .bookingRoomsLayout .roomBody {
+  grid-template-columns: 270px 1fr 215px;
+  gap: 20px;
+}
+
+.bellhop-be-root .bookingRoomsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bellhop-be-root .roomDetailLinkBtn {
+  margin-top: 12px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.bellhop-be-root .ratePlansList {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bellhop-be-root .ratePlanRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fbf9;
+}
+
+.bellhop-be-root .ratePlanRow.in-cart {
+  border-color: var(--blue);
+  background: #f0f9f4;
+}
+
+.bellhop-be-root .ratePlanInfo strong {
+  display: block;
+  font-size: 14.5px;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.bellhop-be-root .ratePlanBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bellhop-be-root .rpBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.bellhop-be-root .rpBadge svg {
+  width: 12px;
+  height: 12px;
+  color: var(--blue);
+}
+
+.bellhop-be-root .ratePlanPrice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 2px;
+}
+
+.bellhop-be-root .ratePlanPrice del {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.bellhop-be-root .ratePlanPrice b {
+  font-size: 17px;
+  color: var(--price);
+}
+
+.bellhop-be-root .ratePlanPrice b span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.bellhop-be-root .ratePlanPrice small {
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.bellhop-be-root .ratePlanPrice small em {
+  font-style: normal;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.bellhop-be-root .rpAddBtn {
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .rpAddBtn:hover:not(:disabled) {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.bellhop-be-root .rpStepper {
+  margin-bottom: 0;
+  padding: 5px 10px;
+}
+
+.bellhop-be-root .soldFallbackBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bellhop-be-root .soldFallbackBox p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+}
+
+.bellhop-be-root .soldAltBtn {
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bellhop-be-root .soldAltBtn.secondary {
+  border-color: #cbd5e1;
+  color: #334155;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .bssPromo {
+  display: flex;
+  gap: 8px;
+}
+
+.bellhop-be-root .bssPromo input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.bellhop-be-root .bssPromo button {
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bellhop-be-root .bssPromoMsg {
+  font-size: 12px;
+  margin-top: -6px;
+}
+
+.bellhop-be-root .bssPromoMsg.ok {
+  color: #15803d;
+}
+
+.bellhop-be-root .bssPromoMsg.err {
+  color: #b91c1c;
+}
+
+.bellhop-be-root .bookingSummarySidebar {
+  position: sticky;
+  top: 224px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 14px 36px rgba(15, 35, 25, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bellhop-be-root .bssHead h3 {
+  margin: 4px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .bssHead p {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #475569;
+}
+
+.bellhop-be-root .bssEmpty {
+  padding: 18px 14px;
+  border-radius: 12px;
+  background: #f8faf9;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #64748b;
+  text-align: center;
+}
+
+.bellhop-be-root .bssList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.bellhop-be-root .bssItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8faf9;
+  border: 1px solid #e6ebe6;
+}
+
+.bellhop-be-root .bssItem strong {
+  display: block;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .bssItem span {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .bssItem em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--price);
+}
+
+.bellhop-be-root .bssRemove {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  padding: 2px;
+}
+
+.bellhop-be-root .bssRemove svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bellhop-be-root .bssTotal {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bellhop-be-root .bssTotal span b {
+  display: block;
+  font-size: 13.5px;
+}
+
+.bellhop-be-root .bssTotal span small {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .bssTotal strong {
+  font-size: 19px;
+  color: var(--price);
+}
+
+.bellhop-be-root .bssCheckoutBtn {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 18px;
+  background: var(--cta);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.bellhop-be-root .beMobileCartBar {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .bellhop-be-root .bookingRoomsLayout .roomBody {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 960px) {
+  .bellhop-be-root .bookingRoomsLayout {
+    grid-template-columns: 1fr;
+  }
+  .bellhop-be-root .bookingSummarySidebar {
+    display: none;
+  }
+  .bellhop-be-root .ratePlanRow {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .bellhop-be-root .ratePlanPrice {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .bellhop-be-root .beMobileCartBar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.1);
+  }
+  .bellhop-be-root .beMobileCartBar span {
+    display: block;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+  .bellhop-be-root .beMobileCartBar strong {
+    font-size: 15px;
+    color: var(--price);
+  }
+  .bellhop-be-root .beMobileCartBar button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    background: var(--cta);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .bellhop-be-root .addonCard {
+    grid-template-columns: 64px 1fr;
+    gap: 10px;
+  }
+  .bellhop-be-root .addonPriceCol,
+  .bellhop-be-root .addonAction {
+    grid-column: 2;
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+/* Spec #6: Upsell / Add-ons */
+.bellhop-be-root .addonsBox {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 10px 28px rgba(15, 35, 25, 0.05);
+}
+
+.bellhop-be-root .addonsHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.bellhop-be-root .addonsHead h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .addonsSkipBtn {
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .addonsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bellhop-be-root .addonCard {
+  display: grid;
+  grid-template-columns: 76px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfd;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.bellhop-be-root .addonCard.added {
+  border-color: var(--blue);
+  background: #f3f9f6;
+}
+
+.bellhop-be-root .addonThumb {
+  width: 76px;
+  height: 62px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.bellhop-be-root .addonInfo {
+  min-width: 0;
+}
+
+.bellhop-be-root .addonTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.bellhop-be-root .addonTitleRow strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .addonTag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef4f1;
+  color: var(--blue);
+}
+
+.bellhop-be-root .addonInfo p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.bellhop-be-root .addonPriceCol {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .addonPriceCol b {
+  display: block;
+  font-size: 14px;
+  color: var(--price);
+}
+
+.bellhop-be-root .addonPriceCol small {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .addonAddBtn {
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bellhop-be-root .addonAddBtn:hover {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+/* Spec #7: Guest Checkout, VAT, Validation, Hold Timer & Policy Summary */
+.bellhop-be-root .checkoutHeadRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bellhop-be-root .holdTimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef4f1;
+  color: var(--blue);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.bellhop-be-root .holdTimer svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bellhop-be-root .holdTimer.urgent {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.bellhop-be-root .guestFormTop {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bellhop-be-root .guestBadge {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef4f1;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .guestForm select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.bellhop-be-root .phone select {
+  width: auto;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 10px 0 0 10px;
+  padding: 11px 8px;
+  font-size: 13px;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .phone.invalid,
+.bellhop-be-root .guestForm input.invalid {
+  border-color: #dc2626 !important;
+  background: #fef2f2;
+}
+
+.bellhop-be-root .fieldError {
+  color: #dc2626 !important;
+  font-weight: 600;
+}
+
+.bellhop-be-root .checkRow {
+  padding: 4px 0;
+}
+
+.bellhop-be-root .checkLabel {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.bellhop-be-root .checkLabel input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+
+.bellhop-be-root .checkLabel svg {
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+}
+
+.bellhop-be-root .fieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+.bellhop-be-root .specialTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bellhop-be-root .specialTagBtn {
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bellhop-be-root .specialTagBtn.on {
+  border-color: var(--blue);
+  background: #eef4f1;
+  color: var(--blue);
+}
+
+.bellhop-be-root .vatToggleBox {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .vatFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.bellhop-be-root .summaryPolicyBox {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+}
+
+.bellhop-be-root .summaryPolicyHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+
+.bellhop-be-root .summaryPolicyHead svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bellhop-be-root .summaryPolicyBox ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+/* Spec #8: Payment Gateways & Confirmation */
+.bellhop-be-root .payHeadRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bellhop-be-root .paySub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.bellhop-be-root .sslBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #eef4f1;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .sslBadge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bellhop-be-root .payMethodList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bellhop-be-root .payMethodCard {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px !important;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  cursor: pointer;
+  margin: 0 !important;
+}
+
+.bellhop-be-root .payMethodCard.selected {
+  border-color: var(--blue);
+  background: #f3f9f6;
+}
+
+.bellhop-be-root .payMethodCard.disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .payMethodLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bellhop-be-root .payMethodLeft svg {
+  width: 20px;
+  height: 20px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.bellhop-be-root .payMethodLeft strong {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .payMethodLeft small {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.bellhop-be-root .payLogos {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bellhop-be-root .payLogos span {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  background: #ffffff;
+}
+
+.bellhop-be-root .payGatewayNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.bellhop-be-root .payGatewayNote svg {
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.bellhop-be-root .payErrorAlert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.bellhop-be-root .payErrorAlert button {
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .payActionRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bellhop-be-root .payBackBtn {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 13px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bellhop-be-root .payActionRow .continue {
+  margin-top: 0;
+  flex: 1;
+}
+
+.bellhop-be-root .confirmStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.bellhop-be-root .confirmStatusBadge.confirmed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.bellhop-be-root .confirmStatusBadge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bellhop-be-root .confirmStatusBadge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bellhop-be-root .confirmCode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bellhop-be-root .copyCodeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bellhop-be-root .copyCodeBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bellhop-be-root .confirmStayCard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  text-align: left;
+  padding: 16px;
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .confirmStayCard small {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .confirmStayCard strong {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+  margin: 2px 0;
+}
+
+.bellhop-be-root .confirmStayCard span {
+  display: block;
+  font-size: 12px;
+  color: #475569;
+}
+
+.bellhop-be-root .mapsDirectionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: 1px solid var(--blue);
+  border-radius: 10px;
+  background: #eef4f1;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bellhop-be-root .mapsDirectionBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Spec #9: Post-booking, Manage Booking, Email Preview & Floating Support */
+.bellhop-be-root .navManageBtn {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bellhop-be-root .beSupportOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.bellhop-be-root .beSupportModal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.bellhop-be-root .beSupportModalHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.bellhop-be-root .beSupportModalHead h3 {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .beCloseBtn {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bellhop-be-root .manageLookupForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
+.bellhop-be-root .manageLookupForm input {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+
+.bellhop-be-root .lookupSubmitBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 18px;
+  background: var(--cta);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.bellhop-be-root .lookupSubmitBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.bellhop-be-root .lookupDemoRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .lookupDemoRow button {
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.bellhop-be-root .lookupEmpty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.bellhop-be-root .lookupResultCard {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .lookupResultTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bellhop-be-root .lookupResultTop small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bellhop-be-root .lookupResultTop strong {
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.bellhop-be-root .lookupStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bellhop-be-root .lookupStatus.confirmed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.bellhop-be-root .lookupStatus.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bellhop-be-root .lookupStatus.cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.bellhop-be-root .lookupStatus svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bellhop-be-root .lookupDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.bellhop-be-root .lookupDetails > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bellhop-be-root .lookupDetails svg {
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+
+.bellhop-be-root .lookupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bellhop-be-root .lookupSecBtn,
+.bellhop-be-root .lookupCancelBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.bellhop-be-root .lookupSecBtn {
+  border: 1px solid var(--blue);
+  background: #ffffff;
+  color: var(--blue);
+}
+
+.bellhop-be-root .lookupCancelBtn {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.bellhop-be-root .lookupCancelBtn.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.bellhop-be-root .lookupSecBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bellhop-be-root .emailLangSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bellhop-be-root .emailLangSwitch button:not(.beCloseBtn) {
+  border: 1px solid var(--line);
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bellhop-be-root .emailLangSwitch button.on {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.bellhop-be-root .emailSheet {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.bellhop-be-root .emailBanner {
+  background: var(--blue);
+  color: #ffffff;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bellhop-be-root .emailBanner img {
+  height: 28px;
+  filter: brightness(0) invert(1);
+}
+
+.bellhop-be-root .emailBanner span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.bellhop-be-root .emailBody {
+  padding: 20px;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.bellhop-be-root .emailGreeting {
+  font-weight: 700;
+  font-size: 15px;
+  color: #0f172a;
+  margin-top: 0;
+}
+
+.bellhop-be-root .emailRefBox {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f3f9f6;
+  border: 1px solid #cce3d8;
+  text-align: center;
+}
+
+.bellhop-be-root .emailRefBox span {
+  display: block;
+  font-size: 11px;
+  color: #475569;
+}
+
+.bellhop-be-root .emailRefBox strong {
+  display: block;
+  font-size: 22px;
+  color: var(--blue);
+  margin: 4px 0;
+}
+
+.bellhop-be-root .emailRefBox em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: #166534;
+}
+
+.bellhop-be-root .emailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.bellhop-be-root .emailGrid > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .emailGrid small {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bellhop-be-root .emailGrid b {
+  display: block;
+  font-size: 13px;
+  color: #0f172a;
+  margin: 2px 0;
+}
+
+.bellhop-be-root .emailGrid span {
+  font-size: 12px;
+  color: #475569;
+}
+
+.bellhop-be-root .emailRules {
+  margin: 14px 0;
+  font-size: 12.5px;
+}
+
+.bellhop-be-root .emailRules ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.bellhop-be-root .emailCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.bellhop-be-root .emailBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bellhop-be-root .emailBtn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.bellhop-be-root .emailBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.bellhop-be-root .beFloatingSupport {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bellhop-be-root .beSupportPopover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+
+.bellhop-be-root .beSupLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.bellhop-be-root .beSupLink.zalo svg {
+  color: #0068ff;
+}
+
+.bellhop-be-root .beSupLink.hotline svg {
+  color: var(--blue);
+}
+
+.bellhop-be-root .beSupLink strong {
+  display: block;
+  font-size: 13px;
+}
+
+.bellhop-be-root .beSupLink small {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bellhop-be-root .guestForm .wide {
+  grid-column: 1 / -1;
+}
+
+.bellhop-be-root .guestForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bellhop-be-root .rateActions button {
+  white-space: nowrap;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.bellhop-be-root .features span {
+  white-space: nowrap;
+}
+
+.bellhop-be-root .total strong,
+.bellhop-be-root .bssTotal strong {
+  white-space: nowrap;
+}
+
+.bellhop-be-root .confirmCode > div span,
+.bellhop-be-root .confirmCode > div b {
+  display: block;
+}
+
+.bellhop-be-root .confirmCode > div b {
+  margin-top: 4px;
+}
+
+.bellhop-be-root .confirmActions button {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.bellhop-be-root .siteHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bellhop-be-root .headerManageBtn {
+  display: none;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .bellhop-be-root .headerManageBtn {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.bellhop-be-root .beSupportFab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(15, 35, 25, 0.28);
+}
+
+.bellhop-be-root .beSupportFab svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Loading Skeleton & Mobile-first responsiveness */
+.bellhop-be-root .roomSkeleton {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.bellhop-be-root .skImg,
+.bellhop-be-root .skLine {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: beShimmer 1.2s infinite;
+}
+
+.bellhop-be-root .skImg {
+  height: 170px;
+}
+
+.bellhop-be-root .skLines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+}
+
+.bellhop-be-root .skLine {
+  height: 18px;
+}
+
+.bellhop-be-root .skLine.w60 { width: 60%; }
+.bellhop-be-root .skLine.w90 { width: 90%; }
+.bellhop-be-root .skLine.w40 { width: 40%; }
+
+@keyframes beShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (max-width: 960px) {
+  .bellhop-be-root .vatFields,
+  .bellhop-be-root .emailGrid,
+  .bellhop-be-root .confirmStayCard,
+  .bellhop-be-root .manageLookupForm,
+  .bellhop-be-root .roomSkeleton {
+    grid-template-columns: 1fr;
+  }
+  .bellhop-be-root .payActionRow {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .bellhop-be-root .beFloatingSupport {
+    left: auto;
+    bottom: 76px;
+    right: 14px;
+    align-items: flex-end;
+  }
+  .bellhop-be-root .bookingPage,
+  .bellhop-be-root .checkout {
+    padding-bottom: 92px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bellhop-be-root .checkoutHead {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  .bellhop-be-root .checkoutHeadRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bellhop-be-root .steps {
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+  .bellhop-be-root .steps > div span {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .bellhop-be-root .addonsBox,
+  .bellhop-be-root .guestForm,
+  .bellhop-be-root .paymentBox,
+  .bellhop-be-root .confirmBox {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .bellhop-be-root .addonsHead,
+  .bellhop-be-root .guestFormTop,
+  .bellhop-be-root .payHeadRow,
+  .bellhop-be-root .confirmCode {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bellhop-be-root .guestForm {
+    grid-template-columns: 1fr;
+  }
+  .bellhop-be-root .guestForm input,
+  .bellhop-be-root .guestForm select,
+  .bellhop-be-root .guestForm textarea,
+  .bellhop-be-root .manageLookupForm input,
+  .bellhop-be-root .bssPromo input {
+    font-size: 16px;
+  }
+  .bellhop-be-root .payMethodCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .bellhop-be-root .payLogos {
+    margin-left: 28px;
+  }
+  .bellhop-be-root .cardFields {
+    grid-template-columns: 1fr;
+  }
+  .bellhop-be-root .confirmActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bellhop-be-root .confirmActions > a,
+  .bellhop-be-root .confirmActions > button,
+  .bellhop-be-root .copyCodeBtn,
+  .bellhop-be-root .lookupActions > a,
+  .bellhop-be-root .lookupActions > button {
+    justify-content: center;
+    min-height: 44px;
+  }
+  .bellhop-be-root .beSupportOverlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .bellhop-be-root .beSupportModal {
+    padding: 18px 16px 24px;
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+  }
+  .bellhop-be-root .beSupportModalHead {
+    flex-wrap: wrap;
+  }
+  .bellhop-be-root .guestForm .wide {
+  grid-column: 1 / -1;
+}
+
+.bellhop-be-root .guestForm textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bellhop-be-root .rateActions button {
+  white-space: nowrap;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.bellhop-be-root .features span {
+  white-space: nowrap;
+}
+
+.bellhop-be-root .total strong,
+.bellhop-be-root .bssTotal strong {
+  white-space: nowrap;
+}
+
+.bellhop-be-root .confirmCode > div span,
+.bellhop-be-root .confirmCode > div b {
+  display: block;
+}
+
+.bellhop-be-root .confirmCode > div b {
+  margin-top: 4px;
+}
+
+.bellhop-be-root .confirmActions button {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+.bellhop-be-root .siteHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bellhop-be-root .headerManageBtn {
+  display: none;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--blue);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .bellhop-be-root .headerManageBtn {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.bellhop-be-root .beSupportFab {
+    padding: 10px 14px;
+    font-size: 12.5px;
   }
 }

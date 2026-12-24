@@ -47,10 +47,9 @@ export default function DateRangeCalendar({
   const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
   const [pickingEnd, setPickingEnd] = useState(false);
 
-  const days = useMemo(() => {
-    const firstDay = new Date(viewYear, viewMonth, 1);
-    const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
-    // Monday = 0 ... Sunday = 6
+  const buildCells = (year, month) => {
+    const firstDay = new Date(year, month, 1);
+    const totalDays = new Date(year, month + 1, 0).getDate();
     const startOffset = (firstDay.getDay() + 6) % 7;
 
     const cells = [];
@@ -58,7 +57,7 @@ export default function DateRangeCalendar({
       cells.push(null);
     }
     for (let d = 1; d <= totalDays; d++) {
-      const dateObj = new Date(viewYear, viewMonth, d);
+      const dateObj = new Date(year, month, d);
       cells.push({
         day: d,
         iso: toISO(dateObj),
@@ -68,7 +67,18 @@ export default function DateRangeCalendar({
       });
     }
     return cells;
-  }, [viewYear, viewMonth, today]);
+  };
+
+  const rightMonth = viewMonth === 11 ? 0 : viewMonth + 1;
+  const rightYear = viewMonth === 11 ? viewYear + 1 : viewYear;
+
+  const monthsToRender = useMemo(
+    () => [
+      { year: viewYear, month: viewMonth, cells: buildCells(viewYear, viewMonth) },
+      { year: rightYear, month: rightMonth, cells: buildCells(rightYear, rightMonth) }
+    ],
+    [viewYear, viewMonth, rightYear, rightMonth, today]
+  );
 
   const handleDayClick = (cell) => {
     if (!cell || cell.isPast) return;
@@ -117,7 +127,7 @@ export default function DateRangeCalendar({
   }, [checkin, checkout]);
 
   return (
-    <div className="calendar-popover" onClick={(e) => e.stopPropagation()}>
+    <div className="calendar-popover calendar-dual-popover" onClick={(e) => e.stopPropagation()}>
       <div className="calendar-header">
         <button type="button" className="cal-nav-btn" onClick={prevMonth} aria-label="Tháng trước">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -125,7 +135,7 @@ export default function DateRangeCalendar({
           </svg>
         </button>
         <div className="cal-month-title">
-          {t.cal_months[viewMonth]} {viewYear}
+          {t.cal_months[viewMonth]} {viewYear} &mdash; {t.cal_months[rightMonth]} {rightYear}
         </div>
         <button type="button" className="cal-nav-btn" onClick={nextMonth} aria-label="Tháng sau">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -134,45 +144,52 @@ export default function DateRangeCalendar({
         </button>
       </div>
 
-      <div className="calendar-weekdays">
-        {t.cal_weekdays.map((wd) => (
-          <div key={wd} className="cal-weekday">{wd}</div>
+      <div className="cal-dual-months">
+        {monthsToRender.map((mObj, mIdx) => (
+          <div key={`${mObj.year}-${mObj.month}`} className={`cal-month-pane${mIdx === 1 ? ' cal-second-month' : ''}`}>
+            <div className="cal-sub-title">{t.cal_months[mObj.month]} {mObj.year}</div>
+            <div className="calendar-weekdays">
+              {t.cal_weekdays.map((wd) => (
+                <div key={wd} className="cal-weekday">{wd}</div>
+              ))}
+            </div>
+
+            <div className="calendar-grid">
+              {mObj.cells.map((cell, idx) => {
+                if (!cell) {
+                  return <div key={`empty-${idx}`} className="cal-cell empty" />;
+                }
+                const isStart = cell.iso === checkin;
+                const isEnd = cell.iso === checkout;
+                const isInRange = cell.iso > checkin && cell.iso < checkout;
+                const isLowRate = cell.price <= 2650000;
+
+                const classes = [
+                  'cal-cell',
+                  cell.isPast ? 'disabled' : '',
+                  isStart || isEnd ? 'selected' : '',
+                  isInRange ? 'in-range' : '',
+                  isLowRate && !cell.isPast ? 'low-rate' : ''
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+
+                return (
+                  <button
+                    key={cell.iso}
+                    type="button"
+                    className={classes}
+                    disabled={cell.isPast}
+                    onClick={() => handleDayClick(cell)}
+                  >
+                    <span className="cal-day-num">{cell.day}</span>
+                    <span className="cal-day-price">{formatCompactPrice(cell.price)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         ))}
-      </div>
-
-      <div className="calendar-grid">
-        {days.map((cell, idx) => {
-          if (!cell) {
-            return <div key={`empty-${idx}`} className="cal-cell empty" />;
-          }
-          const isStart = cell.iso === checkin;
-          const isEnd = cell.iso === checkout;
-          const isInRange = cell.iso > checkin && cell.iso < checkout;
-          const isLowRate = cell.price <= 2650000;
-
-          const classes = [
-            'cal-cell',
-            cell.isPast ? 'disabled' : '',
-            isStart || isEnd ? 'selected' : '',
-            isInRange ? 'in-range' : '',
-            isLowRate && !cell.isPast ? 'low-rate' : ''
-          ]
-            .filter(Boolean)
-            .join(' ');
-
-          return (
-            <button
-              key={cell.iso}
-              type="button"
-              className={classes}
-              disabled={cell.isPast}
-              onClick={() => handleDayClick(cell)}
-            >
-              <span className="cal-day-num">{cell.day}</span>
-              <span className="cal-day-price">{formatCompactPrice(cell.price)}</span>
-            </button>
-          );
-        })}
       </div>
 
       <div className="calendar-footer">

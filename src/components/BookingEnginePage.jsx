@@ -1,11 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   MapPin, Wifi, Utensils, ShieldCheck, Dumbbell, BedDouble, Users, Maximize,
   Monitor, Bath, Sun, Plus, Minus, ChevronRight, X, Share2, CheckCircle,
-  Heart, ArrowUpDown, ChevronDown, Printer, CalendarPlus, Tag, CreditCard
+  Heart, ArrowUpDown, ChevronDown, Printer, CalendarPlus, Tag, CreditCard,
+  Clock, FileText, Copy, Check, Lock, QrCode, Building2, Smartphone
 } from 'lucide-react';
-import { DESTINATION_LISTINGS, getMemberTier } from '../data/joiData';
+import { DESTINATION_LISTINGS, getAddonsForProperty, getMemberTier } from '../data/joiData';
+import { calculateChildSurcharge, saveSearchState, toLocalISO } from '../utils/searchState';
+import { trackFunnelEvent } from '../utils/analytics';
 import Reveal from './Reveal';
+import {
+  saveBookingRecord,
+  EmailTemplateModal,
+  ManageBookingModal,
+  FloatingSupportWidget
+} from './PostBookingSupport';
 import './bellhop-be.css';
 
 const JOI_GALLERY = [
@@ -449,17 +459,66 @@ function RoomDetail({ r, close, onBook, guestCount }) {
   );
 }
 
-function Room({ r, onBook, guests }) {
+function buildRatePlans(basePriceNum, nights, promoRate = 0) {
+  const safeBase = basePriceNum || 2500000;
+  const nonRefBase = Math.round(safeBase * 0.88);
+  const flexBase = safeBase;
+  const bfBase = safeBase + 250000;
+
+  const makePlan = (id, name, origNightly, finalNightly, badges) => {
+    const afterPromo = promoRate ? Math.round(finalNightly * (1 - promoRate)) : finalNightly;
+    const hasStrike = origNightly > afterPromo;
+    return {
+      id,
+      name,
+      origNightly,
+      baseNightly: finalNightly,
+      finalNightly: afterPromo,
+      totalStay: afterPromo * Math.max(1, nights),
+      hasStrike,
+      badges
+    };
+  };
+
+  return [
+    makePlan('nonref', 'Giá Tiết Kiệm (Không hoàn hủy)', safeBase, nonRefBase, [
+      { type: 'meal', text: 'Không ăn sáng' },
+      { type: 'cancel', text: 'Không hoàn hủy' },
+      { type: 'pay', text: 'Thanh toán trực tuyến' }
+    ]),
+    makePlan('flex', 'Giá Linh Hoạt', promoRate ? safeBase : 0, flexBase, [
+      { type: 'meal', text: 'Không ăn sáng' },
+      { type: 'cancel', text: 'Miễn phí hủy trước 24h' },
+      { type: 'pay', text: 'Trực tuyến / Tại khách sạn' }
+    ]),
+    makePlan('breakfast', 'Giá Kèm Ăn Sáng', promoRate ? bfBase : 0, bfBase, [
+      { type: 'meal', text: 'Bao gồm ăn sáng' },
+      { type: 'cancel', text: 'Hoàn hủy linh hoạt' },
+      { type: 'pay', text: 'Trực tuyến / Tại quầy' }
+    ])
+  ];
+}
+
+function Room({ r, guests, nights, promoRate, cart, onUpdateCart, onShiftDates, onQuickBook, nearbyAlt, onJumpToRoom }) {
   const [detail, setDetail] = useState(false);
   const [fav, setFav] = useState(false);
-  const [qty, setQty] = useState(1);
   const guestCount = guests[1] + guests[2];
   const over = guestCount > r.cap;
   const soldOut = !r.price || r.left === 0;
-  const scarcity = r.left <= 1 ? 'Phòng cuối' : `Còn ${r.left} phòng`;
+  const scarcity = r.left <= 2 ? `Chỉ còn ${r.left} phòng` : `Còn ${r.left} phòng`;
+  const basePriceNum = toNum(r.price);
+  const plans = React.useMemo(
+    () => buildRatePlans(basePriceNum, nights, promoRate),
+    [basePriceNum, nights, promoRate]
+  );
+
+  const totalQtyForRoom = cart
+    .filter((c) => c.room.id === r.id)
+    .reduce((s, c) => s + c.qty, 0);
+
   return (
     <>
-      <article className="room">
+      <article className="room" id={`room-${r.id}`}>
         <h3 className="roomHeading">{r.name}</h3>
         <div className="roomBody">
           <RoomCardGallery
@@ -495,19 +554,28 @@ function Room({ r, onBook, guests }) {
                 </span>
               ))}
             </div>
-            {!soldOut && !over && (
-              <div className="policyBlock">
-                <b>Giá linh hoạt</b>
-                <span><CreditCard /> Thanh toán trực tuyến hoặc tại quầy lễ tân khi nhận phòng.</span>
-                <span>
-                  <X /> Miễn phí hủy nếu hủy trước 24 giờ so với giờ nhận phòng. Hủy muộn hơn sẽ tính phí tương đương 1 đêm đầu tiên.
-                </span>
-              </div>
-            )}
+            <button type="button" className="roomDetailLinkBtn" onClick={() => { setDetail(true); trackFunnelEvent('view_property', { property_id: r.id, property_name: r.name }); }}>
+              Xem chi tiết tiện nghi phòng ↗
+            </button>
           </div>
           <div className="rate">
             {soldOut ? (
-              <button type="button" className="sold">Hết phòng</button>
+              <div className="soldFallbackBox">
+                <button type="button" className="sold">Hết phòng</button>
+                <p>Hạng phòng này đã kín lịch trong ngày bạn chọn.</p>
+                <button type="button" className="soldAltBtn" onClick={onShiftDates}>
+                  Thử dời ngày +2 ngày
+                </button>
+                {nearbyAlt && onJumpToRoom && (
+                  <button
+                    type="button"
+                    className="soldAltBtn secondary"
+                    onClick={() => onJumpToRoom(nearbyAlt.id)}
+                  >
+                    Gợi ý gần đó: {nearbyAlt.shortName}
+                  </button>
+                )}
+              </div>
             ) : over ? (
               <div className="capWarn">
                 <span>Vượt quá {r.cap} khách</span>
@@ -516,46 +584,131 @@ function Room({ r, onBook, guests }) {
             ) : (
               <>
                 <small>Chỉ từ</small>
-                <strong>{r.price}</strong>
-                <span>VNĐ / đêm</span>
+                <strong>{toVnd(plans[0].finalNightly)}</strong>
+                <span>VNĐ / đêm (đã gồm thuế/phí)</span>
                 <em className="roomsLeft">{scarcity}</em>
-                <div className="qtyStepper">
-                  <button type="button" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}>
-                    <Minus />
-                  </button>
-                  <b>{qty}</b>
-                  <button type="button" disabled={qty >= r.left} onClick={() => setQty((q) => q + 1)}>
-                    <Plus />
-                  </button>
-                </div>
                 <div className="rateActions">
                   <button type="button" className="selectBtn" onClick={() => setDetail(true)}>
                     Xem chi tiết
                   </button>
-                  <button type="button" className="bookBtn" onClick={() => onBook(r, qty)}>
-                    Đặt phòng
+                  <button type="button" className="bookBtn" onClick={() => onQuickBook(r, plans[1])}>
+                    Đặt nhanh
                   </button>
                 </div>
               </>
             )}
           </div>
         </div>
+
+        {!soldOut && !over && (
+          <div className="ratePlansList">
+            {plans.map((plan) => {
+              const cartItem = cart.find((c) => c.key === `${r.id}__${plan.id}`);
+              const planQty = cartItem?.qty || 0;
+              const remaining = Math.max(0, r.left - totalQtyForRoom + planQty);
+
+              return (
+                <div className={`ratePlanRow${planQty > 0 ? ' in-cart' : ''}`} key={plan.id}>
+                  <div className="ratePlanInfo">
+                    <strong>{plan.name}</strong>
+                    <div className="ratePlanBadges">
+                      {plan.badges.map((b) => (
+                        <span key={b.text} className={`rpBadge ${b.type}`}>
+                          {b.type === 'meal' ? <Utensils /> : b.type === 'cancel' ? <ShieldCheck /> : <CreditCard />}
+                          {b.text}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="ratePlanPrice">
+                    {plan.hasStrike && (
+                      <del>{toVnd(plan.origNightly)} VNĐ</del>
+                    )}
+                    <b>{toVnd(plan.finalNightly)} VNĐ<span>/đêm</span></b>
+                    <small>
+                      Tổng {nights} đêm: <em>{toVnd(plan.totalStay)} VNĐ</em> (đã gồm thuế/phí)
+                    </small>
+                  </div>
+
+                  <div className="ratePlanAction">
+                    {planQty === 0 ? (
+                      <button
+                        type="button"
+                        className="rpAddBtn"
+                        disabled={remaining <= 0}
+                        onClick={() => onUpdateCart(r, plan, 1)}
+                      >
+                        + Chọn gói này
+                      </button>
+                    ) : (
+                      <div className="qtyStepper rpStepper">
+                        <button type="button" onClick={() => onUpdateCart(r, plan, -1)}>
+                          <Minus />
+                        </button>
+                        <b>{planQty}</b>
+                        <button
+                          type="button"
+                          disabled={planQty >= remaining}
+                          onClick={() => onUpdateCart(r, plan, 1)}
+                        >
+                          <Plus />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </article>
-      {detail && (
-        <RoomDetail
-          r={r}
-          close={() => setDetail(false)}
-          onBook={(room) => onBook(room, 1)}
-          guestCount={guestCount}
-        />
-      )}
+      {detail &&
+        createPortal(
+          <div className="bellhop-be-root">
+            <RoomDetail
+              r={r}
+              close={() => setDetail(false)}
+              onBook={(room) => {
+                onUpdateCart(room, plans[1], 1);
+                setDetail(false);
+              }}
+              guestCount={guestCount}
+            />
+          </div>,
+          document.body
+        )}
     </>
   );
 }
 
-function BookingSummary({ room, range, guests, nights, subtotal, discount, promoCode, total, back }) {
-  const qty = room.qty || 1;
-  const scarcity = room.left <= 1 ? 'Phòng cuối' : `Còn ${room.left} phòng`;
+function BookingSummary({
+  room,
+  range,
+  guests,
+  nights,
+  subtotal,
+  discount,
+  promoCode,
+  addons = [],
+  childSurcharge = 0,
+  total,
+  back,
+  hideBack = false
+}) {
+  const items = room.items && room.items.length > 0 ? room.items : null;
+  const qty = items ? items.reduce((s, i) => s + i.qty, 0) : room.qty || 1;
+  const scarcity = room.left <= 2 ? `Chỉ còn ${room.left} phòng` : `Còn ${room.left} phòng`;
+  const cancelPolicies = items
+    ? Array.from(
+        new Set(
+          items.map(
+            (it) => it.plan.badges?.find((b) => b.type === 'cancel')?.text || 'Hoàn hủy linh hoạt'
+          )
+        )
+      )
+    : ['Miễn phí hủy hoặc đổi ngày trước 24h'];
+
   return (
     <aside className="summary">
       <div className="summaryHotel">
@@ -581,61 +734,340 @@ function BookingSummary({ room, range, guests, nights, subtotal, discount, promo
         <Users />
         <span>
           {guests[1]} người lớn{guests[2] ? ` · ${guests[2]} trẻ em` : ''}
-          <b>({qty}x) {room.name}</b>
-          <em>{scarcity}</em>
+          <b>({qty}x) {items ? `${items.length} hạng phòng đã chọn` : room.name}</b>
+          {!items && <em>{scarcity}</em>}
         </span>
-        <button type="button" onClick={back}>Thay đổi</button>
+        {!hideBack && <button type="button" onClick={back}>Thay đổi</button>}
       </div>
       <div className="total">
         <span>
           <b>Tổng tiền</b>
-          <small>{qty} phòng, {nights} đêm</small>
+          <small>{qty} phòng, {nights} đêm · Đã gồm 10% VAT &amp; 5% phí</small>
         </span>
         <strong>{total} VNĐ</strong>
       </div>
-      <div className="line">
-        <b>Phòng</b>
-        <span>{room.name} × {qty} phòng × {nights} đêm</span>
-        <em>{subtotal} VNĐ</em>
-      </div>
+      {items ? (
+        items.map((it) => (
+          <div className="line" key={it.key}>
+            <b>{it.room.name} ({it.plan.name})</b>
+            <span>{it.qty} phòng × {nights} đêm</span>
+            <em>{toVnd((it.plan.baseNightly ?? it.plan.finalNightly) * it.qty * nights)} VNĐ</em>
+          </div>
+        ))
+      ) : (
+        <div className="line">
+          <b>Phòng</b>
+          <span>{room.name} × {qty} phòng × {nights} đêm</span>
+          <em>{subtotal} VNĐ</em>
+        </div>
+      )}
+      {childSurcharge > 0 && (
+        <div className="line">
+          <b>Phụ thu trẻ em</b>
+          <span>{nights} đêm</span>
+          <em>{toVnd(childSurcharge)} VNĐ</em>
+        </div>
+      )}
+      {addons.length > 0 &&
+        addons.map((addon) => (
+          <div className="line" key={addon.id}>
+            <b>Dịch vụ: {addon.name}</b>
+            <span>{addon.qty} {addon.unitLabel}</span>
+            <em>{toVnd(addon.price * addon.qty)} VNĐ</em>
+          </div>
+        ))}
       {discount && (
         <div className="line discountLine">
           <span><Tag /> Mã {promoCode}</span>
           <em>-{discount} VNĐ</em>
         </div>
       )}
+      <div className="summaryPolicyBox">
+        <div className="summaryPolicyHead">
+          <ShieldCheck />
+          <strong>Điều kiện hoàn hủy</strong>
+        </div>
+        <ul>
+          {cancelPolicies.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
     </aside>
   );
 }
 
-function Checkout({ room, range, guests, user, onAddNights, back }) {
-  const [forMe, setForMe] = useState(true);
+const CHECKOUT_DRAFT_KEY = 'joi_guest_checkout_draft';
+const PHONE_CODES = [
+  { code: '+84', label: '+84 (VN)' },
+  { code: '+1', label: '+1 (US/CA)' },
+  { code: '+65', label: '+65 (SG)' },
+  { code: '+82', label: '+82 (KR)' },
+  { code: '+81', label: '+81 (JP)' },
+  { code: '+44', label: '+44 (UK)' },
+  { code: '+61', label: '+61 (AU)' }
+];
+const NATIONALITIES = ['Việt Nam', 'Hàn Quốc', 'Nhật Bản', 'Singapore', 'Hoa Kỳ', 'Úc', 'Khác'];
+const SPECIAL_TAGS = ['Giường đôi (King)', '2 giường đơn (Twin)', 'Phòng tầng cao / yên tĩnh', 'Nhận phòng muộn sau 20:00'];
+
+const validateGuestField = (field, val, state) => {
+  const v = String(val || '').trim();
+  if (field === 'name') return v.length < 2 ? 'Vui lòng nhập họ và tên đầy đủ.' : '';
+  if (field === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Email chưa đúng định dạng (VD: ten@email.com).';
+  if (field === 'phone') {
+    const digits = v.replace(/[\s.-]/g, '');
+    return /^\d{8,12}$/.test(digits) ? '' : 'Số điện thoại cần từ 8–12 chữ số.';
+  }
+  if (state?.needVat) {
+    if (field === 'vatCompany' && !v) return 'Vui lòng nhập tên công ty.';
+    if (field === 'vatTaxId' && !/^\d{10}(\d{3})?$/.test(v.replace(/[-\s]/g, ''))) {
+      return 'Mã số thuế gồm 10 hoặc 13 chữ số.';
+    }
+    if (field === 'vatAddress' && !v) return 'Vui lòng nhập địa chỉ xuất hóa đơn.';
+  }
+  return '';
+};
+
+function Checkout({ room, range, guests, user, onAddNights, back, initialPromo = '', childAges = [], lang = 'vi' }) {
   const [step, setStep] = useState(1);
-  const [guest, setGuest] = useState({ name: user?.name || '', email: user?.email || '' });
+  const [holdSeconds, setHoldSeconds] = useState(15 * 60);
+  const [formData, setFormData] = useState(() => {
+    const fallback = {
+      name: user?.name || '',
+      email: user?.email || '',
+      phoneCode: '+84',
+      phone: '',
+      nationality: 'Việt Nam',
+      forOther: false,
+      otherName: '',
+      otherPhone: '',
+      arrivalTime: '14:00 - 16:00',
+      notes: '',
+      needVat: false,
+      vatCompany: '',
+      vatTaxId: '',
+      vatAddress: ''
+    };
+    try {
+      const saved = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+      return saved ? { ...fallback, ...JSON.parse(saved) } : fallback;
+    } catch {
+      return fallback;
+    }
+  });
+  const [touched, setTouched] = useState({});
   const [code] = useState(() => `JOI${Math.floor(100000 + Math.random() * 900000)}`);
-  const [promo, setPromo] = useState('');
-  const [applied, setApplied] = useState(null);
-  const [promoMsg, setPromoMsg] = useState('');
+  const [promo, setPromo] = useState(initialPromo || '');
+  const [applied, setApplied] = useState(() => {
+    const c = (initialPromo || '').trim().toUpperCase();
+    return c === 'JOI10' || c === '10' ? 0.1 : null;
+  });
+  const [promoMsg, setPromoMsg] = useState(() => {
+    const c = (initialPromo || '').trim().toUpperCase();
+    return c === 'JOI10' || c === '10' ? 'Áp dụng thành công — giảm 10%' : '';
+  });
+  const [selectedAddons, setSelectedAddons] = useState([]);
+  const [payMethod, setPayMethod] = useState('card');
+  const [cardInfo, setCardInfo] = useState({ number: '', expiry: '', cvv: '' });
+  const [payError, setPayError] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [showEmailPreview, setShowEmailPreview] = useState(false);
+  const [idempotencyKey] = useState(
+    () => `idem_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+  );
+  const [reservationResult, setReservationResult] = useState(null);
+  const guestFormRef = useRef(null);
+
+  const payAtPropertyAllowed = React.useMemo(() => {
+    if (!room?.items || room.items.length === 0) return true;
+    return !room.items.some((it) => it.plan?.id === 'nonref');
+  }, [room]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(formData));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [formData]);
+
+  useEffect(() => {
+    if (step >= 3) return undefined;
+    const timer = setInterval(() => {
+      setHoldSeconds((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [step]);
+
+  const holdMin = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
+  const holdSec = String(holdSeconds % 60).padStart(2, '0');
+
+  const updateField = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const toggleNoteTag = (tag) => {
+    setFormData((prev) => {
+      const current = prev.notes || '';
+      if (current.includes(tag)) return prev;
+      return { ...prev, notes: current ? `${current}; ${tag}` : tag };
+    });
+  };
+
+  const fieldError = (field) => (touched[field] ? validateGuestField(field, formData[field], formData) : '');
+
+  const availableAddons = React.useMemo(
+    () => getAddonsForProperty(room?.category || 'boutique'),
+    [room?.category]
+  );
+
+  const updateAddon = (addon, delta) => {
+    setSelectedAddons((prev) => {
+      const existing = prev.find((a) => a.id === addon.id);
+      if (!existing) {
+        return delta > 0 ? [...prev, { ...addon, qty: delta }] : prev;
+      }
+      const nextQty = existing.qty + delta;
+      if (nextQty <= 0) return prev.filter((a) => a.id !== addon.id);
+      return prev.map((a) => (a.id === addon.id ? { ...a, qty: nextQty } : a));
+    });
+  };
 
   const tierInfo = user ? getMemberTier(user.nightsStayed || 0) : null;
   const memberDisc = tierInfo ? tierInfo.current.discount : 0;
   const nights = nightsBetween(range[0], range[1]);
-  const qty = room.qty || 1;
-  const subtotalNum = toNum(room.price) * nights * qty;
+  const items = room.items && room.items.length > 0 ? room.items : null;
+  const qty = items ? items.reduce((s, i) => s + i.qty, 0) : room.qty || 1;
+  const childSurcharge = calculateChildSurcharge(childAges, nights);
+  const roomsBaseSubtotal = items
+    ? items.reduce((s, it) => s + (it.plan.baseNightly ?? it.plan.finalNightly) * it.qty * nights, 0)
+    : toNum(room.price) * nights * qty;
+  const addonsTotal = selectedAddons.reduce((s, a) => s + a.price * a.qty, 0);
+  const roomAndChildSubtotal = roomsBaseSubtotal + childSurcharge;
+  const subtotalNum = roomAndChildSubtotal + addonsTotal;
   const totalRate = Math.min(0.35, memberDisc + (applied || 0));
-  const discountNum = totalRate ? Math.round(subtotalNum * totalRate) : 0;
+  const discountNum = totalRate ? Math.round(roomAndChildSubtotal * totalRate) : 0;
   const subtotal = toVnd(subtotalNum);
   const discount = discountNum ? toVnd(discountNum) : null;
   const total = toVnd(subtotalNum - discountNum);
 
   const submit = (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    setGuest({ name: f.get('name'), email: f.get('email') });
+    const requiredFields = ['name', 'email', 'phone'];
+    if (formData.needVat) requiredFields.push('vatCompany', 'vatTaxId', 'vatAddress');
+    const nextTouched = { ...touched };
+    let hasErr = false;
+    requiredFields.forEach((f) => {
+      nextTouched[f] = true;
+      if (validateGuestField(f, formData[f], formData)) hasErr = true;
+    });
+    setTouched(nextTouched);
+    if (hasErr) return;
+    trackFunnelEvent('add_payment_info', {
+      currency: 'VND',
+      value: subtotalNum - discountNum,
+      payment_method: payMethod
+    });
     setStep(2);
     window.scrollTo(0, 0);
   };
 
+  const handleConfirmPayment = () => {
+    if (isProcessing || reservationResult) return; // Idempotency guard against duplicate clicks
+    setPayError('');
+
+    if (payMethod === 'card') {
+      const digits = cardInfo.number.replace(/\s+/g, '');
+      if (digits.length < 12 || !cardInfo.expiry.trim() || cardInfo.cvv.trim().length < 3) {
+        setPayError('Vui lòng nhập đầy đủ thông tin thẻ hợp lệ (Số thẻ, MM/YY, CVV).');
+        return;
+      }
+    }
+    if (payMethod === 'property' && !payAtPropertyAllowed) {
+      setPayError('Gói Giá Tiết Kiệm (Không hoàn hủy) yêu cầu thanh toán trực tuyến.');
+      return;
+    }
+
+    setIsProcessing(true);
+    setTimeout(() => {
+      // Re-verify availability & rate before creating reservation
+      const itemsToCheck = items || [{ room, qty }];
+      const hasStockIssue = itemsToCheck.some((it) => {
+        const available = it.room?.left ?? 1;
+        return available <= 0 || it.qty > available;
+      });
+      if (hasStockIssue) {
+        setIsProcessing(false);
+        setPayError('Rất tiếc, số lượng phòng còn trống vừa thay đổi. Vui lòng quay lại chọn phòng khác.');
+        return;
+      }
+
+      const pmsConfirmed = Boolean(code && !hasStockIssue);
+      const createdStatus = pmsConfirmed ? 'confirmed' : 'pending';
+      setReservationResult({
+        status: createdStatus,
+        confirmationCode: pmsConfirmed ? code : null,
+        idempotencyKey,
+        payMethod,
+        createdAt: new Date().toISOString()
+      });
+
+      const record = {
+        code: pmsConfirmed ? code : `PEND-${code}`,
+        status: createdStatus,
+        paymentStatus: payMethod === 'property' ? 'pay_at_property' : 'paid',
+        paymentLabel:
+          payMethod === 'property'
+            ? 'Thanh toán tại cơ sở'
+            : payMethod === 'vnpay'
+              ? 'VNPay QR / Ví điện tử'
+              : 'Thẻ quốc tế (OnePay)',
+        cancellable: payAtPropertyAllowed,
+        cancelPolicy: payAtPropertyAllowed ? 'Hoàn hủy linh hoạt trước 24h' : 'Không hoàn hủy',
+        guestName: formData.name || 'Khách hàng',
+        guestEmail: formData.email || '',
+        guestPhone: `${formData.phoneCode}${formData.phone || ''}`,
+        hotelName: room.shortName,
+        areaLabel: room.areaLabel,
+        roomSummary: items
+          ? items.map((it) => `${it.qty}× ${it.room.name} (${it.plan.name})`).join(', ')
+          : `${qty}× ${room.name}`,
+        checkinText: fmtShort(range[0]),
+        checkoutText: fmtShort(range[1]),
+        nights,
+        total,
+        addons: selectedAddons.map((a) => `${a.name} (${a.qty} ${a.unitLabel})`)
+      };
+      saveBookingRecord(record);
+      trackFunnelEvent('booking_confirmed', {
+        transaction_id: record.code,
+        currency: 'VND',
+        value: subtotalNum - discountNum,
+        payment_method: payMethod
+      });
+
+      if (user && onAddNights) {
+        onAddNights(nights * qty);
+      }
+      try {
+        sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      setIsProcessing(false);
+      setStep(3);
+      window.scrollTo(0, 0);
+    }, 650);
+  };
+
+  const copyBookingCode = () => {
+    const refCode = reservationResult?.confirmationCode || code;
+    navigator.clipboard?.writeText(refCode).then(() => {
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    });
+  };
   const applyPromo = () => {
     const c = promo.trim().toUpperCase();
     if (c === 'JOI10' || c === '10') {
@@ -674,7 +1106,14 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
         <a className="logo" onClick={back} style={{ cursor: 'pointer' }}>
           <img src="/assets/images/joi-logo.png" alt="Joi Hospitality" className="be-logo-img" />
         </a>
-        <span>Thanh toán an toàn</span>
+        <div className="checkoutHeadRight">
+          {step < 3 && (
+            <span className={`holdTimer${holdSeconds <= 120 ? ' urgent' : ''}`}>
+              <Clock /> Giữ phòng {holdMin}:{holdSec}
+            </span>
+          )}
+          <span>Thanh toán an toàn</span>
+        </div>
       </header>
       <div className="steps">
         {['Thông tin khách hàng', 'Thông tin thanh toán', 'Xác nhận đặt phòng'].map((x, i) => (
@@ -699,57 +1138,393 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
               : ''}
           </p>
           {step === 1 ? (
-            <form className="guestForm" onSubmit={submit}>
-              <div className="bookingFor">
-                <b>Tôi đang đặt phòng cho</b>
-                <button type="button" className={forMe ? 'active' : ''} onClick={() => setForMe(true)}>
-                  Bản thân
-                </button>
-                <button type="button" className={!forMe ? 'active' : ''} onClick={() => setForMe(false)}>
-                  Người khác
-                </button>
-              </div>
-              <hr />
-              <h2>Thông tin liên hệ</h2>
-              <p>Vui lòng điền đầy đủ các trường thông tin để nhận xác nhận đặt phòng qua email.</p>
-              <label className="wide">
-                Họ và tên *
-                <input name="name" required placeholder="Nhập họ và tên" />
-                <small>Họ tên đầy đủ như ghi trên hộ chiếu hoặc căn cước công dân.</small>
-              </label>
-              <label>
-                Địa chỉ email *
-                <input name="email" type="email" required placeholder="Nhập email" />
-                <small>Thông tin đặt phòng sẽ được gửi đến email này.</small>
-              </label>
-              <label>
-                Số điện thoại *
-                <div className="phone">
-                  <span>+84⌄</span>
-                  <input name="phone" required placeholder="000 000 000" />
+            <>
+              <div className="addonsBox">
+                <div className="addonsHead">
+                  <div>
+                    <span className="eyebrow">DỊCH VỤ BỔ SUNG · VŨNG TÀU</span>
+                    <h2>Nâng tầm kỳ nghỉ của bạn</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="addonsSkipBtn"
+                    onClick={() => guestFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  >
+                    Bỏ qua, điền thông tin →
+                  </button>
                 </div>
-                <small>Ví dụ: 076 346 1843</small>
-              </label>
-              <label className="wide">
-                Yêu cầu đặc biệt
-                <textarea name="notes" placeholder="Thời gian đến, yêu cầu về phòng..." />
-              </label>
-              <button type="submit" className="continue">Tiếp tục thanh toán</button>
-            </form>
+                <div className="addonsList">
+                  {availableAddons.map((addon) => {
+                    const picked = selectedAddons.find((a) => a.id === addon.id);
+                    const addonQty = picked?.qty || 0;
+                    return (
+                      <div className={`addonCard${addonQty > 0 ? ' added' : ''}`} key={addon.id}>
+                        <Pic src={addon.img} className="addonThumb" />
+                        <div className="addonInfo">
+                          <div className="addonTitleRow">
+                            <strong>{addon.name}</strong>
+                            <span className="addonTag">{addon.tag}</span>
+                          </div>
+                          <p>{addon.desc}</p>
+                        </div>
+                        <div className="addonPriceCol">
+                          <b>{toVnd(addon.price)} VNĐ</b>
+                          <small>/ {addon.unitLabel}</small>
+                        </div>
+                        <div className="addonAction">
+                          {addonQty === 0 ? (
+                            <button
+                              type="button"
+                              className="addonAddBtn"
+                              onClick={() => updateAddon(addon, 1)}
+                            >
+                              + Thêm
+                            </button>
+                          ) : (
+                            <div className="qtyStepper rpStepper">
+                              <button type="button" onClick={() => updateAddon(addon, -1)}>
+                                <Minus />
+                              </button>
+                              <b>{addonQty}</b>
+                              <button type="button" onClick={() => updateAddon(addon, 1)}>
+                                <Plus />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <form className="guestForm" ref={guestFormRef} onSubmit={submit} noValidate>
+                <div className="guestFormTop">
+                  <div>
+                    <h2>Thông tin liên hệ (Guest Checkout)</h2>
+                    <p>Đặt phòng nhanh không cần đăng ký tài khoản. Dữ liệu được tự động lưu tạm trong phiên.</p>
+                  </div>
+                  {!user && <span className="guestBadge">Đặt nhanh không cần tài khoản</span>}
+                </div>
+
+                <label className="wide">
+                  Họ và tên *
+                  <input
+                    name="name"
+                    required
+                    placeholder="Nhập họ và tên"
+                    value={formData.name}
+                    onChange={(e) => updateField('name', e.target.value)}
+                    onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                    className={fieldError('name') ? 'invalid' : ''}
+                  />
+                  {fieldError('name') ? (
+                    <small className="fieldError">{fieldError('name')}</small>
+                  ) : (
+                    <small>Họ tên đầy đủ như ghi trên hộ chiếu hoặc căn cước công dân.</small>
+                  )}
+                </label>
+
+                <label>
+                  Địa chỉ email *
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="Nhập email"
+                    value={formData.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                    className={fieldError('email') ? 'invalid' : ''}
+                  />
+                  {fieldError('email') ? (
+                    <small className="fieldError">{fieldError('email')}</small>
+                  ) : (
+                    <small>Xác nhận đặt phòng sẽ được gửi đến email này.</small>
+                  )}
+                </label>
+
+                <label>
+                  Số điện thoại *
+                  <div className={`phone${fieldError('phone') ? ' invalid' : ''}`}>
+                    <select
+                      aria-label="Mã vùng"
+                      value={formData.phoneCode}
+                      onChange={(e) => updateField('phoneCode', e.target.value)}
+                    >
+                      {PHONE_CODES.map((c) => (
+                        <option key={c.code} value={c.code}>{c.label}</option>
+                      ))}
+                    </select>
+                    <input
+                      name="phone"
+                      required
+                      placeholder="076 346 1843"
+                      value={formData.phone}
+                      onChange={(e) => updateField('phone', e.target.value)}
+                      onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                    />
+                  </div>
+                  {fieldError('phone') ? (
+                    <small className="fieldError">{fieldError('phone')}</small>
+                  ) : (
+                    <small>Liên hệ khi nhận phòng hoặc thay đổi lịch trình.</small>
+                  )}
+                </label>
+
+                <label>
+                  Quốc tịch
+                  <select
+                    name="nationality"
+                    value={formData.nationality}
+                    onChange={(e) => updateField('nationality', e.target.value)}
+                  >
+                    {NATIONALITIES.map((n) => (
+                      <option key={n} value={n}>{n}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Giờ đến dự kiến
+                  <select
+                    name="arrivalTime"
+                    value={formData.arrivalTime}
+                    onChange={(e) => updateField('arrivalTime', e.target.value)}
+                  >
+                    {['Trước 14:00 (hỗ trợ nếu trống)', '14:00 - 16:00', '16:00 - 18:00', '18:00 - 21:00', 'Sau 21:00'].map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="wide checkRow">
+                  <label className="checkLabel">
+                    <input
+                      type="checkbox"
+                      checked={formData.forOther}
+                      onChange={(e) => updateField('forOther', e.target.checked)}
+                    />
+                    <span>Tôi đặt phòng cho người khác</span>
+                  </label>
+                </div>
+
+                {formData.forOther && (
+                  <>
+                    <label>
+                      Họ tên khách lưu trú
+                      <input
+                        name="otherName"
+                        placeholder="Nhập tên người nhận phòng"
+                        value={formData.otherName}
+                        onChange={(e) => updateField('otherName', e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      SĐT khách lưu trú
+                      <input
+                        name="otherPhone"
+                        placeholder="Số điện thoại người nhận phòng"
+                        value={formData.otherPhone}
+                        onChange={(e) => updateField('otherPhone', e.target.value)}
+                      />
+                    </label>
+                  </>
+                )}
+
+                <div className="wide">
+                  <span className="fieldLabel">Yêu cầu đặc biệt</span>
+                  <div className="specialTags">
+                    {SPECIAL_TAGS.map((tag) => (
+                      <button
+                        type="button"
+                        key={tag}
+                        className={`specialTagBtn${formData.notes.includes(tag) ? ' on' : ''}`}
+                        onClick={() => toggleNoteTag(tag)}
+                      >
+                        + {tag}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    name="notes"
+                    placeholder="Ghi chú thêm về giường đôi/đơn, giờ nhận phòng..."
+                    value={formData.notes}
+                    onChange={(e) => updateField('notes', e.target.value)}
+                  />
+                </div>
+
+                <div className="wide vatToggleBox">
+                  <label className="checkLabel">
+                    <input
+                      type="checkbox"
+                      checked={formData.needVat}
+                      onChange={(e) => updateField('needVat', e.target.checked)}
+                    />
+                    <FileText />
+                    <span>Yêu cầu xuất hóa đơn VAT (Hóa đơn đỏ)</span>
+                  </label>
+
+                  {formData.needVat && (
+                    <div className="vatFields">
+                      <label>
+                        Tên công ty / Đơn vị *
+                        <input
+                          name="vatCompany"
+                          placeholder="VD: Công ty TNHH Joi Hospitality"
+                          value={formData.vatCompany}
+                          onChange={(e) => updateField('vatCompany', e.target.value)}
+                          onBlur={() => setTouched((t) => ({ ...t, vatCompany: true }))}
+                          className={fieldError('vatCompany') ? 'invalid' : ''}
+                        />
+                        {fieldError('vatCompany') && <small className="fieldError">{fieldError('vatCompany')}</small>}
+                      </label>
+                      <label>
+                        Mã số thuế *
+                        <input
+                          name="vatTaxId"
+                          placeholder="10 hoặc 13 chữ số"
+                          value={formData.vatTaxId}
+                          onChange={(e) => updateField('vatTaxId', e.target.value)}
+                          onBlur={() => setTouched((t) => ({ ...t, vatTaxId: true }))}
+                          className={fieldError('vatTaxId') ? 'invalid' : ''}
+                        />
+                        {fieldError('vatTaxId') && <small className="fieldError">{fieldError('vatTaxId')}</small>}
+                      </label>
+                      <label className="wide">
+                        Địa chỉ xuất hóa đơn *
+                        <input
+                          name="vatAddress"
+                          placeholder="Địa chỉ đăng ký kinh doanh"
+                          value={formData.vatAddress}
+                          onChange={(e) => updateField('vatAddress', e.target.value)}
+                          onBlur={() => setTouched((t) => ({ ...t, vatAddress: true }))}
+                          className={fieldError('vatAddress') ? 'invalid' : ''}
+                        />
+                        {fieldError('vatAddress') && <small className="fieldError">{fieldError('vatAddress')}</small>}
+                      </label>
+                    </div>
+                  )}
+                </div>
+
+                <button type="submit" className="continue">Tiếp tục thanh toán</button>
+              </form>
+            </>
           ) : step === 2 ? (
             <div className="paymentBox">
-              <h2>Chọn phương thức thanh toán</h2>
-              <label>
-                <input type="radio" defaultChecked name="pay" /> Thẻ tín dụng / thẻ ghi nợ
-              </label>
-              <label>
-                <input type="radio" name="pay" /> Thanh toán tại khách sạn
-              </label>
-              <div className="cardFields">
-                <input placeholder="Số thẻ" />
-                <input placeholder="MM / YY" />
-                <input placeholder="CVV" />
+              <div className="payHeadRow">
+                <div>
+                  <h2>Chọn phương thức thanh toán</h2>
+                  <p className="paySub">Phương thức khả dụng được lọc theo điều kiện gói giá bạn đã chọn.</p>
+                </div>
+                <span className="sslBadge">
+                  <Lock /> Bảo mật SSL 256-bit
+                </span>
               </div>
+
+              <div className="payMethodList">
+                <label className={`payMethodCard${payMethod === 'card' ? ' selected' : ''}`}>
+                  <div className="payMethodLeft">
+                    <input
+                      type="radio"
+                      name="pay"
+                      checked={payMethod === 'card'}
+                      onChange={() => setPayMethod('card')}
+                    />
+                    <CreditCard />
+                    <div>
+                      <strong>Thẻ quốc tế (Visa / Mastercard / JCB)</strong>
+                      <small>Xác nhận tức thì qua cổng thanh toán OnePay / Stripe</small>
+                    </div>
+                  </div>
+                  <div className="payLogos">
+                    <span>VISA</span>
+                    <span>MC</span>
+                    <span>JCB</span>
+                  </div>
+                </label>
+
+                {payMethod === 'card' && (
+                  <div className="cardFields">
+                    <input
+                      placeholder="Số thẻ (VD: 4111 2222 3333 4444)"
+                      value={cardInfo.number}
+                      onChange={(e) => setCardInfo((c) => ({ ...c, number: e.target.value }))}
+                    />
+                    <input
+                      placeholder="MM / YY"
+                      value={cardInfo.expiry}
+                      onChange={(e) => setCardInfo((c) => ({ ...c, expiry: e.target.value }))}
+                    />
+                    <input
+                      placeholder="CVV"
+                      type="password"
+                      maxLength={4}
+                      value={cardInfo.cvv}
+                      onChange={(e) => setCardInfo((c) => ({ ...c, cvv: e.target.value }))}
+                    />
+                  </div>
+                )}
+
+                <label className={`payMethodCard${payMethod === 'vnpay' ? ' selected' : ''}`}>
+                  <div className="payMethodLeft">
+                    <input
+                      type="radio"
+                      name="pay"
+                      checked={payMethod === 'vnpay'}
+                      onChange={() => setPayMethod('vnpay')}
+                    />
+                    <QrCode />
+                    <div>
+                      <strong>VNPay QR / Thẻ nội địa ATM / Ví điện tử</strong>
+                      <small>Quét mã QR ngân hàng, MoMo, ZaloPay hoặc Payoo</small>
+                    </div>
+                  </div>
+                  <div className="payLogos">
+                    <span>VNPAY</span>
+                    <span>MoMo</span>
+                    <span>ZaloPay</span>
+                  </div>
+                </label>
+
+                {payMethod === 'vnpay' && (
+                  <div className="payGatewayNote">
+                    <Smartphone />
+                    <span>
+                      Sau khi bấm xác nhận, hệ thống sẽ tạo phiên thanh toán QR an toàn qua cổng VNPay / Ví điện tử và đồng bộ mã đặt phòng từ PMS.
+                    </span>
+                  </div>
+                )}
+
+                <label
+                  className={`payMethodCard${payMethod === 'property' ? ' selected' : ''}${
+                    !payAtPropertyAllowed ? ' disabled' : ''
+                  }`}
+                >
+                  <div className="payMethodLeft">
+                    <input
+                      type="radio"
+                      name="pay"
+                      disabled={!payAtPropertyAllowed}
+                      checked={payMethod === 'property'}
+                      onChange={() => payAtPropertyAllowed && setPayMethod('property')}
+                    />
+                    <Building2 />
+                    <div>
+                      <strong>Thanh toán tại cơ sở lưu trú (Pay at Property)</strong>
+                      <small>
+                        {payAtPropertyAllowed
+                          ? 'Thanh toán bằng tiền mặt hoặc thẻ khi làm thủ tục nhận phòng.'
+                          : 'Không khả dụng cho gói Giá Tiết Kiệm (Không hoàn hủy).'}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="payLogos">
+                    <span>Tại quầy</span>
+                  </div>
+                </label>
+              </div>
+
               <div className="promoBox">
                 <Tag />
                 <input
@@ -760,42 +1535,144 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
                 <button type="button" onClick={applyPromo}>Áp dụng</button>
               </div>
               {promoMsg && <small className={`promoMsg${applied ? ' ok' : ' err'}`}>{promoMsg}</small>}
-              <button
-                type="button"
-                className="continue"
-                onClick={() => {
-                  if (user && onAddNights) {
-                    onAddNights(nights * qty);
-                  }
-                  setStep(3);
-                }}
-              >
-                Xác nhận thanh toán
-              </button>
+              {payError && (
+                <div className="payErrorAlert">
+                  <span>{payError}</span>
+                  <button type="button" onClick={() => setPayError('')}>Thử lại</button>
+                </div>
+              )}
+
+              <div className="payActionRow">
+                <button type="button" className="payBackBtn" onClick={() => setStep(1)} disabled={isProcessing}>
+                  ← Sửa thông tin
+                </button>
+                <button
+                  type="button"
+                  className="continue"
+                  disabled={isProcessing}
+                  onClick={handleConfirmPayment}
+                >
+                  {isProcessing ? 'Đang xác thực giá & tồn phòng...' : `Xác nhận thanh toán · ${total} VNĐ`}
+                </button>
+              </div>
             </div>
           ) : (
             <div className="confirmBox">
-              <CheckCircle />
-              <h2>Cảm ơn {guest.name || 'bạn'}!</h2>
-              <p>
-                Đặt phòng tại Joi Hospitality đã được xác nhận. Chi tiết đã được gửi đến{' '}
-                <b>{guest.email || 'email của bạn'}</b>.
-              </p>
-              <div className="confirmCode">
-                <span>Mã đặt phòng</span>
-                <b>{code}</b>
+              <div className={`confirmStatusBadge ${reservationResult?.status === 'pending' ? 'pending' : 'confirmed'}`}>
+                <CheckCircle />
+                <span>
+                  {reservationResult?.status === 'pending'
+                    ? 'Booking Pending Confirmation'
+                    : 'Confirmed · Đã xác nhận từ PMS'}
+                </span>
               </div>
+
+              <h2>
+                {reservationResult?.status === 'pending'
+                  ? `Đặt phòng đang chờ đồng bộ, ${formData.name || 'bạn'}!`
+                  : `Cảm ơn ${formData.name || 'bạn'}!`}
+              </h2>
+              <p>
+                {reservationResult?.status === 'pending'
+                  ? 'Thanh toán đã được ghi nhận. Hệ thống PMS đang đồng bộ mã xác nhận và sẽ gửi email trong ít phút tới.'
+                  : 'Đặt phòng tại Joi Hospitality đã được xác nhận. Chi tiết đặt phòng đã được gửi đến'}{' '}
+                <b>{formData.email || 'email của bạn'}</b>.
+              </p>
+
+              <div className="confirmCode">
+                <div>
+                  <span>Mã đặt phòng (Booking Reference)</span>
+                  <b>{reservationResult?.confirmationCode || code}</b>
+                </div>
+                <button type="button" className="copyCodeBtn" onClick={copyBookingCode}>
+                  {copiedCode ? <Check /> : <Copy />}
+                  {copiedCode ? 'Đã sao chép' : 'Copy'}
+                </button>
+              </div>
+
+              <div className="confirmStayCard">
+                <div>
+                  <small>Cơ sở lưu trú</small>
+                  <strong>{room.shortName}</strong>
+                  <span>{room.areaLabel}</span>
+                </div>
+                <div>
+                  <small>Nhận / Trả phòng</small>
+                  <strong>{fmtShort(range[0])} → {fmtShort(range[1])}</strong>
+                  <span>{nights} đêm · {qty} phòng · {guests[1]} người lớn</span>
+                </div>
+                <div>
+                  <small>Tổng thanh toán</small>
+                  <strong>{total} VNĐ</strong>
+                  <span>
+                    {payMethod === 'property'
+                      ? 'Thanh toán tại cơ sở lưu trú'
+                      : payMethod === 'vnpay'
+                        ? 'VNPay QR / Ví điện tử'
+                        : 'Thẻ quốc tế (OnePay)'}
+                  </span>
+                </div>
+              </div>
+
               <div className="confirmActions">
+                <a
+                  className="mapsDirectionBtn"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${room.shortName} ${room.areaLabel} Vung Tau`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MapPin /> Chỉ đường Google Maps
+                </a>
                 <button type="button" onClick={addToCalendar}>
                   <CalendarPlus /> Thêm vào lịch
                 </button>
+                <button type="button" onClick={() => setShowEmailPreview(true)}>
+                  <FileText /> Xem Email xác nhận (VI/EN)
+                </button>
                 <button type="button" onClick={() => window.print()}>
-                  <Printer /> In xác nhận
+                  <Printer /> In / Lưu xác nhận
                 </button>
               </div>
+
               <button type="button" className="continue" onClick={back}>
                 Về trang đặt phòng
               </button>
+
+              {showEmailPreview &&
+                createPortal(
+                  <div className="bellhop-be-root">
+                    <EmailTemplateModal
+                      defaultLang={lang}
+                      booking={{
+                        code: reservationResult?.confirmationCode || code,
+                        status: reservationResult?.status || 'confirmed',
+                        paymentStatus: payMethod === 'property' ? 'pay_at_property' : 'paid',
+                        paymentLabel:
+                          payMethod === 'property'
+                            ? 'Thanh toán tại cơ sở'
+                            : payMethod === 'vnpay'
+                              ? 'VNPay QR / Ví điện tử'
+                              : 'Thẻ quốc tế (OnePay)',
+                        cancellable: payAtPropertyAllowed,
+                        cancelPolicy: payAtPropertyAllowed ? 'Hoàn hủy linh hoạt trước 24h' : 'Không hoàn hủy',
+                        guestName: formData.name || 'Khách hàng',
+                        guestEmail: formData.email || '',
+                        guestPhone: `${formData.phoneCode}${formData.phone || ''}`,
+                        hotelName: room.shortName,
+                        areaLabel: room.areaLabel,
+                        roomSummary: items
+                          ? items.map((it) => `${it.qty}× ${it.room.name} (${it.plan.name})`).join(', ')
+                          : `${qty}× ${room.name}`,
+                        checkinText: fmtShort(range[0]),
+                        checkoutText: fmtShort(range[1]),
+                        nights,
+                        total
+                      }}
+                      close={() => setShowEmailPreview(false)}
+                    />
+                  </div>,
+                  document.body
+                )}
             </div>
           )}
         </div>
@@ -807,8 +1684,11 @@ function Checkout({ room, range, guests, user, onAddNights, back }) {
           subtotal={subtotal}
           discount={discount}
           promoCode={applied ? 'JOI10' : null}
+          addons={selectedAddons}
+          childSurcharge={childSurcharge}
           total={total}
           back={back}
+          hideBack={step === 3}
         />
       </main>
     </div>
@@ -905,17 +1785,124 @@ const parseInitialRange = (initialSearch) => {
   return [tomorrow, checkout];
 };
 
-export default function BookingEnginePage({ initialSearch, user, onAddNights, onBackHome }) {
+export default function BookingEnginePage({ initialSearch, user, onAddNights, onBackHome, lang = 'vi' }) {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [checkout, setCheckout] = useState(null);
   const [range, setRange] = useState(() => parseInitialRange(initialSearch));
   const [guests, setGuests] = useState(() => [
     initialSearch?.rooms || 1,
-    initialSearch?.totalGuests || 2,
-    0
+    initialSearch?.adults || initialSearch?.totalGuests || 2,
+    initialSearch?.children || 0
   ]);
   const [sort, setSort] = useState('default');
+  const [cart, setCart] = useState([]);
+  const [isLoadingRooms, setIsLoadingRooms] = useState(false);
+  const [promoInput, setPromoInput] = useState(() => initialSearch?.promoCode || '');
+  const [appliedPromo, setAppliedPromo] = useState(() => {
+    const c = (initialSearch?.promoCode || '').trim().toUpperCase();
+    return c === 'JOI10' || c === '10' ? c : '';
+  });
+  const [promoFeedback, setPromoFeedback] = useState('');
+
+  useEffect(() => {
+    trackFunnelEvent('page_view', { page: 'booking_engine', lang });
+  }, [lang]);
+
+  useEffect(() => {
+    const checkinISO = toLocalISO(range[0]);
+    const checkoutISO = toLocalISO(range[1]);
+    saveSearchState({
+      checkin: checkinISO,
+      checkout: checkoutISO,
+      rooms: guests[0],
+      adults: guests[1],
+      children: guests[2],
+      promoCode: appliedPromo
+    });
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      qs.set('checkin', checkinISO);
+      qs.set('checkout', checkoutISO);
+      qs.set('adults', String(guests[1]));
+      qs.set('children', String(guests[2]));
+      qs.set('rooms', String(guests[0]));
+      if (appliedPromo) qs.set('promo', appliedPromo);
+      else qs.delete('promo');
+      window.history.replaceState(null, '', `${window.location.pathname}?${qs.toString()}`);
+    } catch {
+      // Ignore history errors
+    }
+    trackFunnelEvent('search_availability', {
+      checkin: checkinISO,
+      checkout: checkoutISO,
+      adults: guests[1],
+      children: guests[2]
+    });
+    setIsLoadingRooms(true);
+    const t = setTimeout(() => setIsLoadingRooms(false), 260);
+    return () => clearTimeout(t);
+  }, [range, guests, appliedPromo]);
+
+  const nights = nightsBetween(range[0], range[1]);
+  const promoRate = appliedPromo === 'JOI10' || appliedPromo === '10' ? 0.1 : 0;
+  const childAges = initialSearch?.childAges || [];
+  const childSurcharge = calculateChildSurcharge(childAges, nights);
+
+  const handleApplySidebarPromo = () => {
+    const c = promoInput.trim().toUpperCase();
+    if (!c) {
+      setAppliedPromo('');
+      setPromoFeedback('');
+      return;
+    }
+    if (c === 'JOI10' || c === '10') {
+      setAppliedPromo(c);
+      setPromoFeedback('Đã áp dụng mã giảm 10%');
+    } else {
+      setAppliedPromo('');
+      setPromoFeedback('Mã không hợp lệ (thử JOI10)');
+    }
+  };
+
+  const updateCart = (roomObj, planObj, delta) => {
+    const key = `${roomObj.id}__${planObj.id}`;
+    if (delta > 0) {
+      trackFunnelEvent('select_room_rate', {
+        room_id: roomObj.id,
+        room_name: roomObj.name,
+        rate_plan: planObj.id,
+        price: planObj.finalNightly
+      });
+    }
+    setCart((prev) => {
+      const existing = prev.find((c) => c.key === key);
+      if (!existing) {
+        if (delta <= 0) return prev;
+        return [...prev, { key, room: roomObj, plan: planObj, qty: delta }];
+      }
+      const nextQty = existing.qty + delta;
+      if (nextQty <= 0) return prev.filter((c) => c.key !== key);
+      return prev.map((c) => (c.key === key ? { ...c, qty: nextQty } : c));
+    });
+  };
+
+  const shiftDatesTwoDays = () => {
+    setRange(([s, e]) => [addDays(s, 2), addDays(e, 2)]);
+  };
+
+  const cartTotalRooms = cart.reduce((s, c) => s + c.qty, 0);
+  const cartRoomsAmount = cart.reduce(
+    (s, c) => s + Math.round((c.plan.baseNightly ?? c.plan.finalNightly) * (1 - promoRate)) * c.qty * nights,
+    0
+  );
+  const cartTotalAmount = cartRoomsAmount + (cart.length > 0 ? childSurcharge : 0);
+
+  const jumpToRoom = (roomId) => {
+    const el = document.getElementById(`room-${roomId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const goTo = (k) => {
     const el = document.getElementById(k);
@@ -949,6 +1936,9 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
           guests={guests}
           user={user}
           onAddNights={onAddNights}
+          initialPromo={appliedPromo}
+          childAges={childAges}
+          lang={lang}
           back={() => setCheckout(null)}
         />
       ) : (
@@ -983,10 +1973,26 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
                   {v}
                 </a>
               ))}
+              <button
+                type="button"
+                className="navManageBtn"
+                onClick={() => setManageOpen(true)}
+              >
+                Tra cứu đặt phòng
+              </button>
             </nav>
-            <button type="button" className="headerCta" onClick={() => goTo('rooms')}>
-              Đặt ngay
-            </button>
+            <div className="siteHeaderActions">
+              <button
+                type="button"
+                className="headerManageBtn"
+                onClick={() => setManageOpen(true)}
+              >
+                Tra cứu
+              </button>
+              <button type="button" className="headerCta" onClick={() => goTo('rooms')}>
+                Đặt ngay
+              </button>
+            </div>
           </header>
 
           <SearchBar range={range} setRange={setRange} guests={guests} setGuests={setGuests} />
@@ -1069,19 +2075,171 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
                   ))}
                 </div>
               </div>
-              {orderedRooms.map((r, idx) => (
-                <Reveal key={r.id} delay={Math.min(idx, 2) * 50}>
-                  <Room
-                    r={r}
-                    guests={guests}
-                    onBook={(room, qty) => {
-                      setCheckout({ ...room, qty });
-                      window.scrollTo(0, 0);
-                    }}
-                  />
-                </Reveal>
-              ))}
+              <div className="bookingRoomsLayout">
+                <div className="bookingRoomsCol">
+                  {isLoadingRooms ? (
+                    [0, 1].map((sk) => (
+                      <div className="roomSkeleton" key={sk} aria-hidden="true">
+                        <div className="skImg" />
+                        <div className="skLines">
+                          <div className="skLine w60" />
+                          <div className="skLine w90" />
+                          <div className="skLine w40" />
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    orderedRooms.map((r, idx) => {
+                    const guestCount = guests[1] + guests[2];
+                    const nearbyAlt = orderedRooms.find(
+                      (cand) =>
+                        cand.id !== r.id &&
+                        cand.price &&
+                        cand.left > 0 &&
+                        cand.cap >= guestCount &&
+                        (cand.areaKey === r.areaKey || cand.cityKey === r.cityKey)
+                    ) || orderedRooms.find((cand) => cand.id !== r.id && cand.price && cand.left > 0 && cand.cap >= guestCount);
+                    return (
+                      <Reveal key={r.id} delay={Math.min(idx, 2) * 50}>
+                        <Room
+                          r={r}
+                          guests={guests}
+                          nights={nights}
+                          promoRate={promoRate}
+                          cart={cart}
+                          onUpdateCart={updateCart}
+                          onShiftDates={shiftDatesTwoDays}
+                          nearbyAlt={nearbyAlt}
+                          onJumpToRoom={jumpToRoom}
+                          onQuickBook={(roomObj, planObj) => {
+                            setCheckout({
+                              ...roomObj,
+                              qty: 1,
+                              price: toVnd(planObj.finalNightly),
+                              items: [{ key: `${roomObj.id}__${planObj.id}`, room: roomObj, plan: planObj, qty: 1 }]
+                            });
+                            window.scrollTo(0, 0);
+                          }}
+                        />
+                      </Reveal>
+                    );
+                  })
+                  )}
+                </div>
+
+                <aside className="bookingSummarySidebar" aria-label="Tóm tắt đặt phòng">
+                  <div className="bssHead">
+                    <span className="eyebrow">BOOKING SUMMARY</span>
+                    <h3>Tóm tắt đặt phòng</h3>
+                    <p>{fmtShort(range[0])} → {fmtShort(range[1])} ({nights} đêm)</p>
+                    <p>{guests[1]} người lớn{guests[2] ? ` · ${guests[2]} trẻ em` : ''}</p>
+                  </div>
+
+                  {cart.length === 0 ? (
+                    <div className="bssEmpty">
+                      Chọn một hoặc nhiều hạng phòng / gói giá bên trái để thêm vào giỏ đặt phòng.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="bssList">
+                        {cart.map((item) => {
+                          const effectiveNightly = Math.round((item.plan.baseNightly ?? item.plan.finalNightly) * (1 - promoRate));
+                          return (
+                            <div className="bssItem" key={item.key}>
+                              <div>
+                                <strong>({item.qty}×) {item.room.name}</strong>
+                                <span>{item.plan.name}</span>
+                                <em>{toVnd(effectiveNightly * item.qty * nights)} VNĐ</em>
+                              </div>
+                              <button
+                                type="button"
+                                className="bssRemove"
+                                aria-label="Xóa"
+                                onClick={() => updateCart(item.room, item.plan, -item.qty)}
+                              >
+                                <X />
+                              </button>
+                            </div>
+                          );
+                        })}
+                        {childSurcharge > 0 && (
+                          <div className="bssItem">
+                            <div>
+                              <strong>Phụ thu trẻ em</strong>
+                              <span>{nights} đêm</span>
+                              <em>{toVnd(childSurcharge)} VNĐ</em>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="bssPromo">
+                        <input
+                          type="text"
+                          placeholder="Mã ưu đãi (VD: JOI10)"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value)}
+                        />
+                        <button type="button" onClick={handleApplySidebarPromo}>Áp dụng</button>
+                      </div>
+                      {promoFeedback && (
+                        <small className={`bssPromoMsg${appliedPromo ? ' ok' : ' err'}`}>{promoFeedback}</small>
+                      )}
+
+                      <div className="bssTotal">
+                        <span>
+                          <b>Tổng cộng ({cartTotalRooms} phòng)</b>
+                          <small>Đã gồm thuế &amp; phí</small>
+                        </span>
+                        <strong>{toVnd(cartTotalAmount)} VNĐ</strong>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="bssCheckoutBtn"
+                        onClick={() => {
+                          trackFunnelEvent('begin_checkout', {
+                            currency: 'VND',
+                            value: cartTotalAmount,
+                            rooms: cartTotalRooms
+                          });
+                          setCheckout({
+                            ...cart[0].room,
+                            qty: cartTotalRooms,
+                            items: cart
+                          });
+                          window.scrollTo(0, 0);
+                        }}
+                      >
+                        Tiếp tục đặt phòng →
+                      </button>
+                    </>
+                  )}
+                </aside>
+              </div>
             </section>
+
+            {cart.length > 0 && (
+              <div className="beMobileCartBar">
+                <div>
+                  <span>{cartTotalRooms} phòng · {nights} đêm</span>
+                  <strong>{toVnd(cartTotalAmount)} VNĐ</strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckout({
+                      ...cart[0].room,
+                      qty: cartTotalRooms,
+                      items: cart
+                    });
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  Tiếp tục đặt →
+                </button>
+              </div>
+            )}
 
             <Reveal>
               <section id="location" className="location">
@@ -1223,9 +2381,23 @@ export default function BookingEnginePage({ initialSearch, user, onAddNights, on
             </div>
           </footer>
 
-          {galleryOpen && <PhotoGallery close={() => setGalleryOpen(false)} />}
+          {galleryOpen &&
+            createPortal(
+              <div className="bellhop-be-root">
+                <PhotoGallery close={() => setGalleryOpen(false)} />
+              </div>,
+              document.body
+            )}
+          {manageOpen &&
+            createPortal(
+              <div className="bellhop-be-root">
+                <ManageBookingModal close={() => setManageOpen(false)} />
+              </div>,
+              document.body
+            )}
         </>
       )}
+      <FloatingSupportWidget />
     </div>
   );
 }

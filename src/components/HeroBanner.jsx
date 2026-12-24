@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BANNER_SLIDES, I18N } from '../data/joiData';
 import DateRangeCalendar, { getNightlyPrice, toISO } from './DateRangeCalendar';
+import { loadSearchState, saveSearchState, syncChildAges } from '../utils/searchState';
 
 const formatCompactPrice = (amount) => {
   const millions = amount / 1000000;
@@ -61,12 +62,19 @@ export default function HeroBanner({ lang, onSearch }) {
   const defaultOut = new Date(today);
   defaultOut.setDate(today.getDate() + 3);
 
-  const [destination, setDestination] = useState('all');
-  const [checkin, setCheckin] = useState(toISO(tomorrow));
-  const [checkout, setCheckout] = useState(toISO(defaultOut));
+  const [savedSearch] = useState(() => loadSearchState());
+  const [destination, setDestination] = useState(savedSearch.destination || 'all');
+  const [checkin, setCheckin] = useState(savedSearch.checkin || toISO(tomorrow));
+  const [checkout, setCheckout] = useState(savedSearch.checkout || toISO(defaultOut));
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [guestOpen, setGuestOpen] = useState(false);
-  const [guests, setGuests] = useState({ adults: 2, children: 0, rooms: 1 });
+  const [guests, setGuests] = useState({
+    adults: savedSearch.adults || 2,
+    children: savedSearch.children || 0,
+    rooms: savedSearch.rooms || 1
+  });
+  const [childAges, setChildAges] = useState(savedSearch.childAges || []);
+  const [promoCode, setPromoCode] = useState(savedSearch.promoCode || '');
   const [docked, setDocked] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileCalOpen, setMobileCalOpen] = useState(false);
@@ -140,11 +148,27 @@ export default function HeroBanner({ lang, onSearch }) {
     return () => document.removeEventListener('click', handleOutside);
   }, []);
 
-  const updateGuest = (key, delta, min, max) => {
-    setGuests((prev) => ({
-      ...prev,
-      [key]: Math.min(max, Math.max(min, prev[key] + delta))
-    }));
+  useEffect(() => {
+    saveSearchState({
+      destination,
+      checkin,
+      checkout,
+      adults: guests.adults,
+      children: guests.children,
+      childAges,
+      rooms: guests.rooms,
+      promoCode
+    });
+  }, [destination, checkin, checkout, guests, childAges, promoCode]);
+
+  const updateGuest = (key, delta, min = key === 'children' ? 0 : 1, max = key === 'rooms' ? 5 : 10) => {
+    setGuests((prev) => {
+      const nextVal = Math.min(max, Math.max(min, prev[key] + delta));
+      if (key === 'children') {
+        setChildAges((ages) => syncChildAges(ages, nextVal));
+      }
+      return { ...prev, [key]: nextVal };
+    });
   };
 
   const totalGuests = guests.adults + guests.children;
@@ -158,7 +182,11 @@ export default function HeroBanner({ lang, onSearch }) {
       checkin,
       checkout,
       totalGuests,
+      adults: guests.adults,
+      children: guests.children,
+      childAges,
       rooms: guests.rooms,
+      promoCode: promoCode.trim().toUpperCase(),
       guestSummary
     });
   };
@@ -352,7 +380,50 @@ export default function HeroBanner({ lang, onSearch }) {
                   <button type="button" className="step-btn" onClick={() => updateGuest('rooms', 1, 1, 5)}>+</button>
                 </div>
               </div>
+              {guests.children > 0 && (
+                <div className="child-ages-box">
+                  <div className="child-ages-title">
+                    {lang === 'vi' ? 'Độ tuổi trẻ em (tính phụ thu chính xác)' : 'Children ages (for accurate surcharge)'}
+                  </div>
+                  <div className="child-ages-grid">
+                    {childAges.map((age, idx) => (
+                      <label key={idx} className="child-age-item">
+                        <span>{lang === 'vi' ? `Bé ${idx + 1}` : `Child ${idx + 1}`}</span>
+                        <select
+                          value={age}
+                          onChange={(e) => {
+                            const val = Number(e.target.value);
+                            setChildAges((prev) => prev.map((a, i) => (i === idx ? val : a)));
+                          }}
+                        >
+                          {Array.from({ length: 18 }).map((_, a) => (
+                            <option key={a} value={a}>
+                              {a} {lang === 'vi' ? 'tuổi' : 'yrs'}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
+          </div>
+
+          <div className="booking-divider" />
+
+          <div className="booking-field booking-promo">
+            <label htmlFor="promoInput" className="field-label">
+              {lang === 'vi' ? 'MÃ ƯU ĐÃI' : 'PROMO CODE'}
+            </label>
+            <input
+              id="promoInput"
+              type="text"
+              className="promo-inline-input"
+              placeholder={lang === 'vi' ? 'Mã (VD: JOI10)' : 'Code (e.g. JOI10)'}
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value)}
+            />
           </div>
 
           <button type="submit" className="booking-submit">
@@ -506,14 +577,54 @@ export default function HeroBanner({ lang, onSearch }) {
                         <div className="guest-hint">{t.guest_rooms_hint}</div>
                       </div>
                       <div className="guest-stepper">
-                        <button type="button" onClick={() => updateGuest('rooms', -1)}>-</button>
+                        <button type="button" onClick={() => updateGuest('rooms', -1, 1, 5)}>-</button>
                         <span>{guests.rooms}</span>
-                        <button type="button" onClick={() => updateGuest('rooms', 1)}>+</button>
+                        <button type="button" onClick={() => updateGuest('rooms', 1, 1, 5)}>+</button>
                       </div>
                     </div>
+                    {guests.children > 0 && (
+                      <div className="child-ages-box">
+                        <div className="child-ages-title">
+                          {lang === 'vi' ? 'Độ tuổi trẻ em' : 'Children ages'}
+                        </div>
+                        <div className="child-ages-grid">
+                          {childAges.map((age, idx) => (
+                            <label key={idx} className="child-age-item">
+                              <span>{lang === 'vi' ? `Bé ${idx + 1}` : `Child ${idx + 1}`}</span>
+                              <select
+                                value={age}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  setChildAges((prev) => prev.map((a, i) => (i === idx ? val : a)));
+                                }}
+                              >
+                                {Array.from({ length: 18 }).map((_, a) => (
+                                  <option key={a} value={a}>
+                                    {a} {lang === 'vi' ? 'tuổi' : 'yrs'}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
+
+              <label className="mobile-sheet-field">
+                <span className="mobile-sheet-label">
+                  {lang === 'vi' ? 'MÃ ƯU ĐÃI / PROMO CODE' : 'PROMO CODE'}
+                </span>
+                <input
+                  type="text"
+                  className="mobile-sheet-promo-input"
+                  placeholder={lang === 'vi' ? 'Nhập mã ưu đãi (thử JOI10)' : 'Enter promo code (try JOI10)'}
+                  value={promoCode}
+                  onChange={(e) => setPromoCode(e.target.value)}
+                />
+              </label>
 
               <div className="mobile-sheet-callout">
                 <strong>
@@ -540,7 +651,11 @@ export default function HeroBanner({ lang, onSearch }) {
                   checkin,
                   checkout,
                   totalGuests: guests.adults + guests.children,
-                  rooms: guests.rooms
+                  adults: guests.adults,
+                  children: guests.children,
+                  childAges,
+                  rooms: guests.rooms,
+                  promoCode: promoCode.trim().toUpperCase()
                 });
               }}
             >

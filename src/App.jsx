@@ -14,9 +14,12 @@ import ResultsModal from './components/ResultsModal';
 import AuthModal from './components/AuthModal';
 import JoiHospitalityPage from './components/JoiHospitalityPage';
 import BrandDetailPage from './components/BrandDetailPage';
+import StaysListingPage from './components/StaysListingPage';
+import PropertyDetailPage from './components/PropertyDetailPage';
 import Footer from './components/Footer';
 import Reveal from './components/Reveal';
 import { COLLECTIONS, DESTINATION_LISTINGS } from './data/joiData';
+import { loadSearchState, saveSearchState } from './utils/searchState';
 
 const CURRENT_USER_KEY = 'joi_current_user';
 const USERS_KEY = 'joi_loyalty_users';
@@ -49,22 +52,41 @@ function parseLocationState() {
   if (path === '/joi-hospitality' || path === '/brands') {
     return { page: 'hospitality', brandId: 'boutique', booking: null, sectionId: hash };
   }
+  if (path === '/stays') {
+    return { page: 'stays', brandId: 'boutique', propertySlug: '', booking: null, sectionId: hash };
+  }
+  if (path.startsWith('/stays/')) {
+    const slug = path.slice('/stays/'.length);
+    return { page: 'property-detail', brandId: 'boutique', propertySlug: slug, booking: null, sectionId: hash };
+  }
   if (BRAND_PATHS[path]) {
-    return { page: 'brand-detail', brandId: BRAND_PATHS[path], booking: null, sectionId: hash };
+    return { page: 'brand-detail', brandId: BRAND_PATHS[path], propertySlug: '', booking: null, sectionId: hash };
   }
   if (path === '/dat-phong' || path === '/booking') {
     const qs = new URLSearchParams(window.location.search);
+    const saved = loadSearchState();
     const defaults = getDefaultBookingDates();
+    const agesParam = qs.get('ages');
+    const parsedAges = agesParam
+      ? agesParam.split(',').map((n) => Number(n) || 0)
+      : saved.childAges || [];
+    const adults = Number(qs.get('adults')) || saved.adults || 2;
+    const children = qs.has('children') ? Number(qs.get('children')) || 0 : saved.children || 0;
     return {
       page: 'home',
       brandId: 'boutique',
+      propertySlug: '',
       sectionId: '',
       booking: {
-        destination: qs.get('destination') || 'all',
-        checkin: qs.get('checkin') || defaults.checkin,
-        checkout: qs.get('checkout') || defaults.checkout,
-        totalGuests: Number(qs.get('guests')) || 2,
-        rooms: Number(qs.get('rooms')) || 1,
+        destination: qs.get('destination') || saved.destination || 'all',
+        checkin: qs.get('checkin') || saved.checkin || defaults.checkin,
+        checkout: qs.get('checkout') || saved.checkout || defaults.checkout,
+        totalGuests: Number(qs.get('guests')) || adults + children,
+        adults,
+        children,
+        childAges: parsedAges,
+        rooms: Number(qs.get('rooms')) || saved.rooms || 1,
+        promoCode: (qs.get('promo') || saved.promoCode || '').toUpperCase(),
         category: qs.get('category') || 'all'
       }
     };
@@ -72,9 +94,11 @@ function parseLocationState() {
   return { page: 'home', brandId: 'boutique', booking: null, sectionId: hash };
 }
 
-function buildPageUrl(page, sectionId, brandId) {
+function buildPageUrl(page, sectionId, brandId, propertySlug) {
   if (page === 'about') return '/ve-chung-toi';
   if (page === 'hospitality') return '/joi-hospitality';
+  if (page === 'stays') return '/stays';
+  if (page === 'property-detail') return `/stays/${propertySlug || 'joi-boutique-bai-truoc'}`;
   if (page === 'brand-detail') return `/joi-${brandId || 'boutique'}`;
   return sectionId ? `/#${sectionId}` : '/';
 }
@@ -87,6 +111,7 @@ export default function App() {
   const [bookingSearch, setBookingSearch] = useState(initialRoute.booking);
   const [activePage, setActivePage] = useState(initialRoute.page);
   const [brandDetailId, setBrandDetailId] = useState(initialRoute.brandId);
+  const [propertySlug, setPropertySlug] = useState(initialRoute.propertySlug || 'joi-boutique-bai-truoc');
   const [authModal, setAuthModal] = useState({ open: false, tab: 'login' });
   const [user, setUser] = useState(() => {
     try {
@@ -229,6 +254,7 @@ export default function App() {
       const next = parseLocationState();
       setActivePage(next.page);
       setBrandDetailId(next.brandId);
+      if (next.propertySlug) setPropertySlug(next.propertySlug);
       setBookingSearch(next.booking);
       if (next.sectionId) {
         setTimeout(() => {
@@ -245,12 +271,26 @@ export default function App() {
   }, [initialRoute.sectionId]);
 
   const openBookingEngine = (params) => {
+    saveSearchState({
+      destination: params.destination || 'all',
+      checkin: params.checkin,
+      checkout: params.checkout,
+      adults: params.adults || params.totalGuests || 2,
+      children: params.children || 0,
+      childAges: params.childAges || [],
+      rooms: params.rooms || 1,
+      promoCode: params.promoCode || ''
+    });
     const qs = new URLSearchParams();
     if (params.destination) qs.set('destination', params.destination);
     if (params.checkin) qs.set('checkin', params.checkin);
     if (params.checkout) qs.set('checkout', params.checkout);
     if (params.totalGuests) qs.set('guests', String(params.totalGuests));
+    if (params.adults) qs.set('adults', String(params.adults));
+    if (params.children) qs.set('children', String(params.children));
+    if (params.childAges?.length) qs.set('ages', params.childAges.join(','));
     if (params.rooms) qs.set('rooms', String(params.rooms));
+    if (params.promoCode) qs.set('promo', params.promoCode);
     if (params.category) qs.set('category', params.category);
     const nextUrl = `/dat-phong?${qs.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
@@ -260,13 +300,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const navigateToPage = (page, sectionId, brandId = brandDetailId) => {
-    if (page === 'brand-detail' && brandId) {
-      setBrandDetailId(brandId);
+  const navigateToPage = (page, sectionId, param = brandDetailId) => {
+    if (page === 'brand-detail' && param) {
+      setBrandDetailId(param);
+    }
+    if (page === 'property-detail' && param) {
+      setPropertySlug(param);
     }
     setActivePage(page);
     setBookingSearch(null);
-    const nextUrl = buildPageUrl(page, sectionId, brandId);
+    const nextUrl = buildPageUrl(page, sectionId, param, param);
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState(null, '', nextUrl);
     }
@@ -284,13 +327,9 @@ export default function App() {
     }
   };
 
-  const handleSearch = ({ destination, checkin, checkout, totalGuests, rooms }) => {
+  const handleSearch = (searchParams) => {
     openBookingEngine({
-      destination,
-      checkin,
-      checkout,
-      totalGuests,
-      rooms,
+      ...searchParams,
       category: 'all'
     });
   };
@@ -428,11 +467,31 @@ export default function App() {
                 });
               }}
             />
+          ) : activePage === 'stays' ? (
+            <StaysListingPage
+              lang={lang}
+              onOpenProperty={(slug) => navigateToPage('property-detail', null, slug)}
+              onBookProperty={handleBookProperty}
+            />
+          ) : activePage === 'property-detail' ? (
+            <PropertyDetailPage
+              propertySlug={propertySlug}
+              lang={lang}
+              onBackToStays={() => navigateToPage('stays')}
+              onBookRoom={(params) => openBookingEngine(params)}
+            />
           ) : (
             <main>
               <HeroBanner lang={lang} onSearch={handleSearch} />
               <Reveal><ExperiencesSection lang={lang} onOpenCollection={handleOpenCollection} /></Reveal>
-              <Reveal><DestinationsSection lang={lang} onBookProperty={handleBookProperty} /></Reveal>
+              <Reveal>
+                <DestinationsSection
+                  lang={lang}
+                  onBookProperty={handleBookProperty}
+                  onOpenStays={() => navigateToPage('stays')}
+                  onOpenProperty={(slug) => navigateToPage('property-detail', null, slug)}
+                />
+              </Reveal>
               <Reveal><CorporateSection lang={lang} /></Reveal>
               <Reveal><NetworkStatsSection lang={lang} /></Reveal>
               <Reveal><GallerySection lang={lang} /></Reveal>
