@@ -110,17 +110,25 @@ export default function HeroBanner({ lang, onSearch }) {
   };
 
   useEffect(() => {
+    let rafId = null;
+    const measure = () => {
+      rafId = null;
+      const next =
+        window.innerWidth < 960 && slotRef.current
+          ? slotRef.current.getBoundingClientRect().top <= 14
+          : window.scrollY > 540;
+      setDocked((prev) => (prev === next ? prev : next));
+    };
     const onScroll = () => {
-      if (window.innerWidth < 960 && slotRef.current) {
-        setDocked(slotRef.current.getBoundingClientRect().top <= 14);
-      } else {
-        setDocked(window.scrollY > 540);
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(measure);
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
-    onScroll();
+    measure();
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
