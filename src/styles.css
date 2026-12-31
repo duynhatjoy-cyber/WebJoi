@@ -4,6 +4,8 @@
   --joi-navy-soft: rgba(22, 42, 61, 0.08);
   --joi-gold: #fed750;
   --joi-gold-warm: #e1b262;
+  --cta-green: #164e63;
+  --cta-green-hover: #0e3a4d;
   --text-dark: #162a3d;
   --text-muted: #5b6974;
   --bg-white: #ffffff;
@@ -12,7 +14,7 @@
   --font-primary: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Lora', Georgia, serif;
   --radius-lg: 16px;
   --shadow-booking: 0 20px 50px rgba(22, 42, 61, 0.25);
   --shadow-card: 0 10px 30px rgba(22, 42, 61, 0.06);
@@ -22,7 +24,7 @@
 }
 
 h1, h2, h3, h4, .section-title, .dest-title, .gallery-title, .corporate-title {
-  font-family: var(--font-primary), Georgia, serif;
+  font-family: var(--font-serif);
 }
 
 /* Bidirectional Scroll-Linked Motion (translateY(20px) <-> 0, 500ms) */
@@ -718,7 +720,7 @@ select {
     gap: 6px;
     padding: 12px 18px;
     border-radius: 999px;
-    background: var(--joi-navy);
+    background: var(--cta-green);
     color: #ffffff;
     font-family: var(--font-ui);
     font-size: 13.5px;
@@ -887,7 +889,7 @@ select {
   padding: 14px 20px;
   border-radius: 999px;
   border: none;
-  background: var(--joi-navy);
+  background: var(--cta-green);
   color: #ffffff;
   font-family: var(--font-ui);
   font-size: 15px;
@@ -1488,20 +1490,21 @@ select {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: var(--joi-navy);
+  background-color: var(--cta-green);
   color: #ffffff;
   border: none;
   border-radius: 12px;
   padding: 16px 26px;
   font-size: 14.5px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(22, 78, 99, 0.26);
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .booking-submit:hover {
-  background-color: var(--joi-navy-hover);
+  background-color: var(--cta-green-hover);
   transform: translateY(-1px);
 }
 
@@ -2079,8 +2082,8 @@ select {
   gap: 6px;
   align-self: flex-end;
   margin-left: auto;
-  background: var(--joi-navy);
-  border: 1px solid var(--joi-navy);
+  background: var(--cta-green);
+  border: 1px solid var(--cta-green);
   border-radius: 999px;
   padding: 9px 18px;
   color: #ffffff;
@@ -2088,14 +2091,14 @@ select {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(22, 42, 61, 0.14);
+  box-shadow: 0 6px 16px rgba(22, 78, 99, 0.24);
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .dest-book-link:hover {
-  background: var(--joi-gold);
-  border-color: var(--joi-gold);
-  color: var(--joi-navy);
+  background: var(--cta-green-hover);
+  border-color: var(--cta-green-hover);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
@@ -5902,11 +5905,18 @@ body {
   padding: 8px 14px;
   border-radius: 999px;
   border: none;
-  background: var(--joi-navy);
+  background: var(--cta-green);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22, 78, 99, 0.22);
+  transition: background 0.2s ease, transform 0.18s ease;
+}
+
+.stays-book-btn:hover {
+  background: var(--cta-green-hover);
+  transform: translateY(-1px);
 }
 
 /* Skeleton Loading */
@@ -6558,18 +6568,19 @@ body {
   margin-left: 8px;
   border: none;
   border-radius: 12px;
-  background: var(--joi-navy);
+  background: var(--cta-green);
   color: #ffffff;
   font-family: var(--font-ui);
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.18s ease;
+  box-shadow: 0 6px 16px rgba(22, 78, 99, 0.24);
+  transition: background 0.2s ease, transform 0.18s ease;
 }
 
 .prop-search-submit:hover {
-  opacity: 0.92;
+  background: var(--cta-green-hover);
   transform: translateY(-1px);
 }
 
@@ -6672,11 +6683,18 @@ body {
   padding: 12px 26px;
   border-radius: 999px;
   border: none;
-  background: var(--joi-navy);
+  background: var(--cta-green);
   color: #ffffff;
   font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(22, 78, 99, 0.24);
+  transition: background 0.2s ease, transform 0.18s ease;
+}
+
+.prop-room-cta button:hover {
+  background: var(--cta-green-hover);
+  transform: translateY(-1px);
 }
 
 .prop-amenities-grid {
@@ -7207,7 +7225,7 @@ body {
     padding: 11px 20px;
     border-radius: 999px;
     border: none;
-    background: var(--joi-navy);
+    background: var(--cta-green);
     color: #ffffff;
     font-size: 13.5px;
     font-weight: 700;
