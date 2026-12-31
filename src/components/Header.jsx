@@ -53,7 +53,11 @@ export default function Header({
     : 100;
 
   return (
-    <header className={`site-header${scrolled || activePage === 'property-detail' ? ' scrolled' : ''}`}>
+    <header
+      className={`site-header${scrolled || activePage === 'property-detail' ? ' scrolled' : ''}${
+        activePage === 'property-detail' ? ' solid-header' : ''
+      }`}
+    >
       <div className="header-inner">
         <a
           href="/"

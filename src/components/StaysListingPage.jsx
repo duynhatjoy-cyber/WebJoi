@@ -28,7 +28,7 @@ const AMENITY_ICONS = {
 const BRAND_TAG_LABEL = {
   boutique: 'JOI BOUTIQUE',
   hotel: 'JOI HOTEL',
-  home: 'JOI HOME',
+  home: 'BY JOI',
   partner: 'JOI PARTNER'
 };
 
@@ -270,7 +270,8 @@ export default function StaysListingPage({ lang, onOpenProperty, onBookProperty 
                   title="Bản đồ Vũng Tàu Joi Hospitality"
                   src="https://maps.google.com/maps?q=Vung+Tau,+Vietnam&t=&z=13&ie=UTF8&iwloc=&output=embed"
                   className="stays-map-bg"
-                  loading="lazy"
+                  width="100%"
+                  height="100%"
                 />
                 <div className="stays-map-pins-layer">
                   {filtered.map((item) => {

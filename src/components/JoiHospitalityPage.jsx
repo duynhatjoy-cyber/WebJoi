@@ -12,8 +12,8 @@ const BRAND_DESCRIPTIONS = {
     en: 'An accommodation choice for those who value convenience and comfort, delivering an effortless and reassuring stay throughout your journey.'
   },
   home: {
-    vi: 'Được thiết kế với ngôn ngữ tinh tế và ấm áp hơn, Joi Home mang đến trải nghiệm sống nhẹ nhàng, riêng tư và gần gũi, phù hợp cho những kỳ nghỉ cần sự thoải mái và tự do.',
-    en: 'Designed with a warmer, more refined aesthetic, Joi Home offers a gentle, private, and intimate living experience ideal for relaxing, unhurried stays.'
+    vi: 'Được thiết kế với ngôn ngữ tinh tế và ấm áp hơn, by Joi mang đến trải nghiệm sống nhẹ nhàng, riêng tư và gần gũi, phù hợp cho những kỳ nghỉ cần sự thoải mái và tự do.',
+    en: 'Designed with a warmer, more refined aesthetic, by Joi offers a gentle, private, and intimate living experience ideal for relaxing, unhurried stays.'
   },
   partner: {
     vi: 'Mạng lưới các cơ sở lưu trú được Joi Hospitality chọn lọc và hợp tác, cùng chia sẻ tiêu chuẩn vận hành, tinh thần phục vụ và định hướng trải nghiệm.',

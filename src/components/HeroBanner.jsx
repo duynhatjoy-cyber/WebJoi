@@ -106,9 +106,7 @@ export default function HeroBanner({ lang, onSearch }) {
     all: t.dest_all,
     'bai-truoc': t.dest_baitruoc,
     'trung-tam': t.dest_trungtam,
-    'bai-sau': t.dest_baisau,
-    hcm: t.dest_hcm,
-    'da-lat': t.dest_dalat
+    'bai-sau': t.dest_baisau
   };
 
   useEffect(() => {
@@ -279,8 +277,6 @@ export default function HeroBanner({ lang, onSearch }) {
                 <option value="bai-truoc">{t.dest_baitruoc}</option>
                 <option value="trung-tam">{t.dest_trungtam}</option>
                 <option value="bai-sau">{t.dest_baisau}</option>
-                <option value="hcm">{t.dest_hcm}</option>
-                <option value="da-lat">{t.dest_dalat}</option>
               </select>
             </div>
           </div>
@@ -512,8 +508,6 @@ export default function HeroBanner({ lang, onSearch }) {
                   <option value="bai-truoc">{t.dest_baitruoc}</option>
                   <option value="trung-tam">{t.dest_trungtam}</option>
                   <option value="bai-sau">{t.dest_baisau}</option>
-                  <option value="hcm">{t.dest_hcm}</option>
-                  <option value="da-lat">{t.dest_dalat}</option>
                 </select>
               </label>
 

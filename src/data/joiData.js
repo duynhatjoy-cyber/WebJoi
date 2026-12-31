@@ -265,11 +265,11 @@ export const COLLECTIONS = [
   {
     id: 'home',
     image: '/assets/images/brand-home.jpg',
-    tag: { vi: 'DÒNG THƯƠNG HIỆU • CĂN HỘ & VILLA', en: 'BRAND LINE • HOME & VILLA' },
-    title: 'Joi Home',
+    tag: { vi: 'DÒNG THƯƠNG HIỆU • BY JOI', en: 'BRAND LINE • BY JOI' },
+    title: 'by Joi',
     desc: {
-      vi: 'Không gian sống như ở nhà. Trải nghiệm riêng tư, tinh tế với đầy đủ tiện nghi bếp, ban công và sự hỗ trợ từ xa nhanh chóng.',
-      en: 'A space that feels like home. Private, refined stays with kitchen & balcony amenities and seamless remote support.'
+      vi: 'Không gian sống tinh tế, riêng tư mang dấu ấn by Joi với đầy đủ tiện nghi và sự hỗ trợ linh hoạt suốt kỳ nghỉ.',
+      en: 'Refined, private stays crafted by Joi with thoughtful amenities and seamless support throughout your trip.'
     }
   },
   {
@@ -300,7 +300,7 @@ export const PROPERTIES = [
   {
     collection: 'hotel',
     dest: 'trung-tam',
-    name: 'Joi Hotel Central',
+    name: 'Joi Central Hotel',
     location: { vi: '07 Tạ Uyên, Trung Tâm, Vũng Tàu', en: '07 Ta Uyen, City Center, Vung Tau' },
     desc: {
       vi: 'Khách sạn tiêu chuẩn cao với đội ngũ lễ tân phục vụ 24/7.',
@@ -312,7 +312,7 @@ export const PROPERTIES = [
   {
     collection: 'home',
     dest: 'bai-truoc',
-    name: 'Joi Home The Hidden Villa',
+    name: 'The Hidden Villa by Joi',
     location: { vi: '69/9 Phan Chu Trinh, Vũng Tàu', en: '69/9 Phan Chu Trinh, Vung Tau' },
     desc: {
       vi: 'Không gian sống riêng tư, tinh tế cùng hỗ trợ từ xa linh hoạt.',
@@ -337,9 +337,7 @@ export const PROPERTIES = [
 
 export const DEST_CITIES = [
   { id: 'all', label: { vi: 'Tất cả', en: 'All' } },
-  { id: 'vung-tau', label: { vi: 'Vũng Tàu', en: 'Vung Tau' } },
-  { id: 'hcm', label: { vi: 'TP. Hồ Chí Minh', en: 'Ho Chi Minh City' } },
-  { id: 'da-lat', label: { vi: 'Đà Lạt', en: 'Da Lat' } }
+  { id: 'vung-tau', label: { vi: 'Vũng Tàu', en: 'Vung Tau' } }
 ];
 
 export const DEST_AREAS = [
@@ -353,7 +351,7 @@ export const DEST_CATEGORIES = [
   { id: 'all', label: { vi: 'Tất cả không gian', en: 'All Spaces' } },
   { id: 'boutique', label: { vi: 'Joi Boutique', en: 'Joi Boutique' } },
   { id: 'hotel', label: { vi: 'Joi Hotel', en: 'Joi Hotel' } },
-  { id: 'home', label: { vi: 'Joi Home', en: 'Joi Home' } },
+  { id: 'home', label: { vi: 'by Joi', en: 'by Joi' } },
   { id: 'partner', label: { vi: 'Joi Partner', en: 'Joi Partner' } }
 ];
 
@@ -375,6 +373,7 @@ export const DESTINATION_LISTINGS = [
     area: 'bai-truoc',
     areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
     address: '04 Thống Nhất, Phường 1, TP. Vũng Tàu',
+    coords: '10.34555,107.0771',
     distanceKm: 0.15,
     distanceLabel: { vi: 'Cách biển 150m', en: '150m to beach' },
     rating: 4.9,
@@ -389,6 +388,23 @@ export const DESTINATION_LISTINGS = [
       vi: 'Phòng Signature ban công hướng biển hoàng hôn, nội thất Indochine tinh tế.',
       en: 'Signature sunset ocean-view suite with refined Indochine interiors.'
     },
+    usp: [
+      {
+        icon: 'sun',
+        vi: 'Ban công hướng biển Bãi Trước đón hoàng hôn trực diện',
+        en: 'Direct Front Beach sunset-view private balcony'
+      },
+      {
+        icon: 'building',
+        vi: 'Kiến trúc Indochine tinh tế, cách bờ biển chỉ 150m',
+        en: 'Refined Indochine architecture just 150m from the shore'
+      },
+      {
+        icon: 'bath',
+        vi: 'Bồn tắm thư giãn riêng & trải nghiệm lưu trú Signature',
+        en: 'Private soaking tub & Signature boutique hospitality'
+      }
+    ],
     priceValue: 3600000,
     price: '3.600.000đ',
     img: '/assets/images/brand-boutique.jpg'
@@ -402,6 +418,7 @@ export const DESTINATION_LISTINGS = [
     area: 'bai-sau',
     areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
     address: '69 Phó Đức Chính, P. Thắng Tam, TP. Vũng Tàu',
+    coords: '10.3405,107.0895',
     distanceKm: 0.25,
     distanceLabel: { vi: 'Cách biển 250m', en: '250m to beach' },
     rating: 4.9,
@@ -416,19 +433,45 @@ export const DESTINATION_LISTINGS = [
       vi: 'Trang bị máy chiếu riêng & bồn tắm thư giãn chỉ cách biển vài phút đi bộ.',
       en: 'Private cinema projector & soaking tub just minutes from the beach.'
     },
+    usp: [
+      {
+        icon: 'tv',
+        vi: 'Phòng chiếu phim riêng tư với màn hình lớn & loa chất lượng cao',
+        en: 'In-room private cinema projector & immersive sound'
+      },
+      {
+        icon: 'bath',
+        vi: 'Bồn tắm thư giãn cao cấp ngay trong phòng nghỉ',
+        en: 'Luxury freestanding soaking tub inside the suite'
+      },
+      {
+        icon: 'waves',
+        vi: 'Đi bộ 3 phút ra bãi tắm Bãi Sau & phố ẩm thực đêm',
+        en: '3-minute walk to Back Beach & night dining street'
+      }
+    ],
     priceValue: 3250000,
     price: '3.250.000đ',
-    img: '/assets/images/banner-1.jpg'
+    img: '/assets/images/joi-baisau-2.jpg',
+    gallery: [
+      { src: '/assets/images/joi-baisau-2.jpg', tag: 'lobby', label: 'Mặt tiền & Cầu thang Joi Boutique Bãi Sau' },
+      { src: '/assets/images/joi-baisau-4.jpg', tag: 'bedroom', label: 'Phòng ngủ 2 giường đôi rộng rãi' },
+      { src: '/assets/images/joi-baisau-1.jpg', tag: 'lobby', label: 'Quầy lễ tân & Sảnh đón tiếp' },
+      { src: '/assets/images/joi-baisau-3.jpg', tag: 'amenities', label: 'Không gian Lounge & Bàn làm việc' },
+      { src: '/assets/images/joi-baisau-6.jpg', tag: 'bedroom', label: 'Ban công thoáng mát hướng phố' },
+      { src: '/assets/images/joi-baisau-5.jpg', tag: 'lobby', label: 'Khu vực chờ Joication Mode On' }
+    ]
   },
   {
     id: 'jh-hoanganh',
-    slug: 'joi-hotel-hoang-anh',
-    collection: 'hotel',
-    category: 'hotel',
+    slug: 'hoang-anh-by-joi',
+    collection: 'home',
+    category: 'home',
     city: 'vung-tau',
     area: 'trung-tam',
     areaLabel: { vi: 'Trung Tâm, Vũng Tàu', en: 'City Center, Vung Tau' },
     address: 'i41 Phan Huy Ích, TP. Vũng Tàu',
+    coords: '10.3315,107.0850',
     distanceKm: 0.7,
     distanceLabel: { vi: 'Cách biển 700m', en: '700m to beach' },
     rating: 4.8,
@@ -436,26 +479,50 @@ export const DESTINATION_LISTINGS = [
     popularScore: 89,
     amenities: ['wifi', 'reception24', 'parking'],
     mapPos: { x: 52, y: 46 },
-    name: 'Joi Hotel Hoàng Anh',
+    name: 'Hoàng Anh by Joi',
     roomType: { vi: 'Hạng Superior Double', en: 'Superior Double' },
     maxGuests: 2,
     desc: {
       vi: 'Phòng khách sạn trung tâm hiện đại, lễ tân phục vụ 24/7 và bãi đỗ xe miễn phí.',
       en: 'Modern central hotel room with 24/7 reception and complimentary parking.'
     },
+    usp: [
+      {
+        icon: 'map',
+        vi: 'Vị trí trung tâm thuận tiện di chuyển cả Bãi Trước lẫn Bãi Sau',
+        en: 'Central location with easy access to both Front & Back Beach'
+      },
+      {
+        icon: 'clock',
+        vi: 'Lễ tân 24/7 hỗ trợ check-in linh hoạt & dịch vụ phòng nhanh',
+        en: '24/7 reception for flexible check-in & prompt room service'
+      },
+      {
+        icon: 'car',
+        vi: 'Bãi đỗ ô tô, xe máy miễn phí có bảo vệ trực suốt ngày đêm',
+        en: 'Complimentary on-site car & motorbike parking with 24/7 security'
+      }
+    ],
     priceValue: 1850000,
     price: '1.850.000đ',
-    img: '/assets/images/brand-hotel.jpg'
+    img: '/assets/images/hoanganh-3.jpg',
+    gallery: [
+      { src: '/assets/images/hoanganh-3.jpg', tag: 'bedroom', label: 'Phòng ngủ tiện nghi có bàn làm việc - Hoàng Anh by Joi' },
+      { src: '/assets/images/hoanganh-1.jpg', tag: 'lobby', label: 'Sảnh lễ tân & khu vực chờ' },
+      { src: '/assets/images/hoanganh-2.jpg', tag: 'lobby', label: 'Mặt tiền Hoàng Anh by Joi - i41 Phan Huy Ích' },
+      { src: '/assets/images/hoanganh-4.jpg', tag: 'bedroom', label: 'Góc thư giãn & gương soi toàn thân' }
+    ]
   },
   {
     id: 'jh-anthony',
-    slug: 'joi-hotel-anthony',
-    collection: 'hotel',
-    category: 'hotel',
+    slug: 'anthony-by-joi',
+    collection: 'home',
+    category: 'home',
     city: 'vung-tau',
     area: 'bai-sau',
     areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
     address: 'i43 Phan Huy Ích, TP. Vũng Tàu',
+    coords: '10.3316,107.0852',
     distanceKm: 0.45,
     distanceLabel: { vi: 'Cách biển 450m', en: '450m to beach' },
     rating: 4.8,
@@ -463,26 +530,51 @@ export const DESTINATION_LISTINGS = [
     popularScore: 91,
     amenities: ['wifi', 'reception24', 'parking'],
     mapPos: { x: 64, y: 54 },
-    name: 'Joi Hotel Anthony',
+    name: 'Anthony by Joi',
     roomType: { vi: 'Hạng Executive Family', en: 'Executive Family' },
     maxGuests: 4,
     desc: {
       vi: 'Phòng gia đình 2 giường lớn rộng rãi gần biển Bãi Sau, phù hợp nhóm 4 khách.',
       en: 'Spacious 2-queen family room near Back Beach, ideal for 4 guests.'
     },
+    usp: [
+      {
+        icon: 'bed',
+        vi: 'Thiết kế 2 giường đôi lớn rộng rãi, tối ưu cho gia đình & nhóm 4 khách',
+        en: 'Spacious 2-queen layout tailored for families & groups of 4'
+      },
+      {
+        icon: 'waves',
+        vi: 'Cách biển Bãi Sau chỉ 450m, gần công viên & quảng trường biển',
+        en: 'Just 450m from Back Beach, parks & coastal promenade'
+      },
+      {
+        icon: 'clock',
+        vi: 'Không gian yên tĩnh, sạch sẽ với dịch vụ lễ tân chuẩn 24/7',
+        en: 'Quiet, spotless rooms backed by 24/7 front-desk care'
+      }
+    ],
     priceValue: 2650000,
     price: '2.650.000đ',
-    img: '/assets/images/banner-2.jpg'
+    img: '/assets/images/anthony-1.jpg',
+    gallery: [
+      { src: '/assets/images/anthony-1.jpg', tag: 'bedroom', label: 'Phòng ngủ ban công thoáng sáng - Anthony by Joi' },
+      { src: '/assets/images/anthony-2.jpg', tag: 'bedroom', label: 'Giường đôi gỗ ấm cúng' },
+      { src: '/assets/images/anthony-3.jpg', tag: 'bedroom', label: 'Không gian phòng nghỉ tiện nghi' },
+      { src: '/assets/images/anthony-4.jpg', tag: 'bedroom', label: 'Phòng ngủ nhiều cửa sổ đón ánh sáng tự nhiên' },
+      { src: '/assets/images/anthony-by-joi.png', tag: 'bedroom', label: 'Phòng ngủ gương tròn Anthony by Joi' }
+    ]
   },
   {
     id: 'jh-central',
-    slug: 'joi-hotel-central',
+    slug: 'joi-central-hotel',
     collection: 'hotel',
     category: 'hotel',
     city: 'vung-tau',
     area: 'trung-tam',
     areaLabel: { vi: '07 Tạ Uyên, Trung Tâm, Vũng Tàu', en: '07 Ta Uyen, City Center, Vung Tau' },
     address: '07 Tạ Uyên, TP. Vũng Tàu',
+    coords: '10.3440,107.0860',
     distanceKm: 0.85,
     distanceLabel: { vi: 'Cách biển 850m', en: '850m to beach' },
     rating: 4.8,
@@ -490,26 +582,44 @@ export const DESTINATION_LISTINGS = [
     popularScore: 88,
     amenities: ['wifi', 'reception24', 'parking'],
     mapPos: { x: 42, y: 34 },
-    name: 'Joi Hotel Central',
+    name: 'Joi Central Hotel',
     roomType: { vi: 'Hạng Premier City View', en: 'Premier City View' },
     maxGuests: 2,
     desc: {
       vi: 'Không gian lưu trú trung tâm Vũng Tàu thuận tiện cho công tác & nghỉ dưỡng.',
       en: 'Central Vung Tau stay tailored for business and leisure.'
     },
+    usp: [
+      {
+        icon: 'map',
+        vi: 'Tọa lạc trên trục đường Tạ Uyên sầm uất, gần chợ & khu ẩm thực',
+        en: 'Located on vibrant Ta Uyen street near local markets & dining'
+      },
+      {
+        icon: 'wifi',
+        vi: 'Bàn làm việc riêng & Wifi tốc độ cao phù hợp khách công tác',
+        en: 'Dedicated workspace & high-speed Wifi ideal for business stays'
+      },
+      {
+        icon: 'briefcase',
+        vi: 'Xuất hóa đơn VAT nhanh chóng & ưu đãi lưu trú dài ngày',
+        en: 'Fast VAT invoicing & attractive corporate long-stay rates'
+      }
+    ],
     priceValue: 2450000,
     price: '2.450.000đ',
     img: '/assets/images/banner-3.jpg'
   },
   {
     id: 'jhome-hiddenvilla',
-    slug: 'joi-home-the-hidden-villa',
+    slug: 'the-hidden-villa-by-joi',
     collection: 'home',
     category: 'home',
     city: 'vung-tau',
     area: 'bai-truoc',
     areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
     address: '69/9 Phan Chu Trinh, TP. Vũng Tàu',
+    coords: '10.3345,107.0818',
     distanceKm: 0.35,
     distanceLabel: { vi: 'Cách biển 350m', en: '350m to beach' },
     rating: 4.9,
@@ -517,43 +627,98 @@ export const DESTINATION_LISTINGS = [
     popularScore: 94,
     amenities: ['wifi', 'kitchen', 'pool', 'parking'],
     mapPos: { x: 35, y: 58 },
-    name: 'Joi Home The Hidden Villa',
+    name: 'The Hidden Villa by Joi',
     roomType: { vi: 'Hạng Private Garden Villa (6 khách)', en: 'Private Garden Villa (6 guests)' },
     maxGuests: 6,
     desc: {
       vi: 'Villa riêng tư có bếp, sân vườn & bồn tắm đá cuội cho gia đình hoặc nhóm bạn.',
       en: 'Private villa with kitchen, garden, and stone-pebble tub for families or groups.'
     },
+    usp: [
+      {
+        icon: 'home',
+        vi: 'Nguyên căn riêng tư sức chứa đến 6 khách với sân vườn xanh mát',
+        en: 'Entire private villa for up to 6 guests with lush garden courtyard'
+      },
+      {
+        icon: 'utensils',
+        vi: 'Bếp đầy đủ dụng cụ nấu nướng & khu BBQ sum vầy ngoài trời',
+        en: 'Fully equipped kitchen & outdoor BBQ gathering space'
+      },
+      {
+        icon: 'bath',
+        vi: 'Bồn tắm đá cuội thư giãn độc bản ẩn mình giữa không gian yên tĩnh',
+        en: 'Signature stone-pebble soaking tub in a tranquil setting'
+      }
+    ],
     priceValue: 4800000,
     price: '4.800.000đ',
-    img: '/assets/images/brand-home.jpg'
+    img: '/assets/images/hiddenvilla-1.jpg',
+    gallery: [
+      { src: '/assets/images/hiddenvilla-1.jpg', tag: 'lobby', label: 'Cổng hoa giấy 69/9 Phan Chu Trinh - The Hidden Villa by Joi' },
+      { src: '/assets/images/hiddenvilla-2.jpg', tag: 'lobby', label: 'Phòng khách & Quầy lễ tân ấm cúng' },
+      { src: '/assets/images/hiddenvilla-3.jpg', tag: 'amenities', label: 'Góc sân vườn thư giãn ngoài trời' },
+      { src: '/assets/images/hiddenvilla-4.jpg', tag: 'amenities', label: 'Hiên nhà & Xích đu dưới giàn hoa giấy' }
+    ]
   },
   {
-    id: 'jhome-beachfront',
-    slug: 'joi-home-beachfront',
-    collection: 'home',
-    category: 'home',
+    id: 'jb-seaview',
+    slug: 'joi-boutique-seaview',
+    bookingUrl: 'https://book.bellhop.biz/joi-boutique-seaview',
+    collection: 'boutique',
+    category: 'boutique',
     city: 'vung-tau',
     area: 'bai-truoc',
     areaLabel: { vi: '136 Hạ Long, Bãi Trước, Vũng Tàu', en: '136 Ha Long, Front Beach, Vung Tau' },
     address: '136 Hạ Long, TP. Vũng Tàu',
+    coords: '10.3375,107.0765',
     distanceKm: 0.08,
     distanceLabel: { vi: 'Sát biển 80m', en: '80m to beach' },
     rating: 4.9,
     reviewCount: 112,
     popularScore: 96,
-    amenities: ['wifi', 'kitchen', 'parking'],
+    amenities: ['wifi', 'pool', 'kitchen', 'parking'],
     mapPos: { x: 18, y: 66 },
-    name: 'Joi Home Beachfront',
+    name: 'Joi Boutique Seaview',
     roomType: { vi: 'Hạng Studio Balcony (3 khách)', en: 'Studio Balcony (3 guests)' },
     maxGuests: 3,
     desc: {
       vi: 'Không gian hướng biển đường Hạ Long thoáng sáng, đầy đủ tiện nghi tự phục vụ như ở nhà.',
       en: 'Bright seafront studio on Ha Long street with full self-catering home comforts.'
     },
+    usp: [
+      {
+        icon: 'waves',
+        vi: 'Mặt tiền cung đường biển Hạ Long đẹp nhất Vũng Tàu, sát biển 80m',
+        en: 'Prime Ha Long coastal road frontage just 80m from the sea'
+      },
+      {
+        icon: 'utensils',
+        vi: 'Ban công đón gió biển thoáng sáng & bếp riêng tự nấu ăn tiện lợi',
+        en: 'Breezy ocean-air balcony & private self-catering kitchen'
+      },
+      {
+        icon: 'clock',
+        vi: 'Nhận phòng tự động linh hoạt cùng đội ngũ hỗ trợ từ xa 24/7',
+        en: 'Flexible self check-in supported 24/7 by remote concierge'
+      }
+    ],
     priceValue: 2200000,
     price: '2.200.000đ',
-    img: '/assets/images/exp-boutique.jpg'
+    img: '/assets/images/joi-seaview-2.jpg',
+    gallery: [
+      { src: '/assets/images/joi-seaview-2.jpg', tag: 'amenities', label: 'Hồ bơi vô cực hướng biển' },
+      { src: '/assets/images/joi-seaview-1.jpg', tag: 'lobby', label: 'Sảnh vòm kính hướng biển' },
+      { src: '/assets/images/joi-seaview-3.jpg', tag: 'bedroom', label: 'Phòng ngủ phong cách Địa Trung Hải' },
+      { src: '/assets/images/joi-seaview-5.jpg', tag: 'bedroom', label: 'Phòng ngủ thoáng sáng cửa sổ lớn' },
+      { src: '/assets/images/joi-seaview-7.jpg', tag: 'amenities', label: 'Ban công hướng biển & lối lên hồ bơi' },
+      { src: '/assets/images/joi-seaview-4.jpg', tag: 'amenities', label: 'Không gian hồ bơi & mái ngói' },
+      { src: '/assets/images/joi-seaview-6.jpg', tag: 'amenities', label: 'Hồ bơi & tiểu cảnh gốm xanh' },
+      { src: '/assets/images/beachfront-3.jpg', tag: 'bedroom', label: 'Phòng ngủ hướng biển kèm bồn tắm sỏi' },
+      { src: '/assets/images/beachfront-1.jpg', tag: 'amenities', label: 'Bồn tắm thư giãn cạnh ban công biển' },
+      { src: '/assets/images/beachfront-4.jpg', tag: 'bedroom', label: 'Phòng ngủ ban công nhìn thẳng ra biển' },
+      { src: '/assets/images/beachfront-2.jpg', tag: 'lobby', label: 'Hướng dẫn nhận phòng tự động Self Check-in' }
+    ]
   },
   {
     id: 'jp-kimminhboutique',
@@ -564,6 +729,7 @@ export const DESTINATION_LISTINGS = [
     area: 'bai-sau',
     areaLabel: { vi: 'Bãi Sau, Vũng Tàu', en: 'Back Beach, Vung Tau' },
     address: 'Khu vực Bãi Sau, TP. Vũng Tàu',
+    coords: '10.3398,107.0898',
     distanceKm: 0.18,
     distanceLabel: { vi: 'Cách biển 180m', en: '180m to beach' },
     rating: 4.8,
@@ -578,6 +744,23 @@ export const DESTINATION_LISTINGS = [
       vi: 'Khách sạn đối tác chuẩn Joi sát biển Bãi Sau, hồ bơi & tiện ích đồng bộ.',
       en: 'Joi-standard partner boutique near Back Beach with full pool access.'
     },
+    usp: [
+      {
+        icon: 'shield',
+        vi: 'Khách sạn đối tác được kiểm định theo tiêu chuẩn dịch vụ Joi Hospitality',
+        en: 'Partner hotel curated & verified to Joi Hospitality standards'
+      },
+      {
+        icon: 'waves',
+        vi: 'Sở hữu hồ bơi ngoài trời thoáng mát chỉ cách biển Bãi Sau 180m',
+        en: 'Outdoor swimming pool just 180m from Back Beach'
+      },
+      {
+        icon: 'users',
+        vi: 'Phòng Suite rộng rãi cho tối đa 4 khách với giá trị vượt trội',
+        en: 'Spacious Suite layout for up to 4 guests with high value'
+      }
+    ],
     priceValue: 3100000,
     price: '3.100.000đ',
     img: '/assets/images/brand-partner.jpg'
@@ -591,6 +774,7 @@ export const DESTINATION_LISTINGS = [
     area: 'bai-truoc',
     areaLabel: { vi: 'Bãi Trước, Vũng Tàu', en: 'Front Beach, Vung Tau' },
     address: 'Khu vực Bãi Trước, TP. Vũng Tàu',
+    coords: '10.3462,107.0768',
     distanceKm: 0.22,
     distanceLabel: { vi: 'Cách biển 220m', en: '220m to beach' },
     rating: 4.7,
@@ -605,6 +789,23 @@ export const DESTINATION_LISTINGS = [
       vi: 'Căn hộ 2 phòng ngủ hướng biển Bãi Trước dành cho gia đình dài ngày.',
       en: '2-bedroom sea-facing apartment at Front Beach for extended family stays.'
     },
+    usp: [
+      {
+        icon: 'bed',
+        vi: 'Căn hộ 2 phòng ngủ tách biệt, tối ưu cho gia đình 5 người ở dài ngày',
+        en: '2-bedroom layout ideal for extended family stays up to 5 guests'
+      },
+      {
+        icon: 'utensils',
+        vi: 'Tích hợp bếp riêng, phòng khách & hồ bơi nội khu Bãi Trước',
+        en: 'Full private kitchen, living lounge & on-site Front Beach pool'
+      },
+      {
+        icon: 'sun',
+        vi: 'Tầm nhìn thoáng hướng biển, đi bộ 220m ra công viên Bãi Trước',
+        en: 'Airy sea-facing views just 220m from Front Beach Park'
+      }
+    ],
     priceValue: 3500000,
     price: '3.500.000đ',
     img: '/assets/images/exp-riverside.jpg'
@@ -768,8 +969,8 @@ export const BLOG_POSTS = [
       en: 'Details on complimentary car & motorbike parking with 24/7 security across Joi Hospitality.'
     },
     content: {
-      vi: 'Tất cả các chi nhánh thuộc hệ thống Joi Boutique, Joi Hotel và Joi Home đều bố trí khu vực đậu xe máy và ô tô thuận tiện ngay trong khuôn viên hoặc bãi đỗ liên kết cách sảnh chỉ vài bước chân, có bảo vệ trực 24/7 hoàn toàn miễn phí cho khách lưu trú.',
-      en: 'All Joi Boutique, Joi Hotel, and Joi Home locations provide dedicated car and motorbike parking on-site or at partner lots steps away from the lobby, monitored 24/7 at no extra charge for staying guests.'
+      vi: 'Tất cả các chi nhánh thuộc hệ thống Joi Boutique, Joi Hotel và by Joi đều bố trí khu vực đậu xe máy và ô tô thuận tiện ngay trong khuôn viên hoặc bãi đỗ liên kết cách sảnh chỉ vài bước chân, có bảo vệ trực 24/7 hoàn toàn miễn phí cho khách lưu trú.',
+      en: 'All Joi Boutique, Joi Hotel, and by Joi locations provide dedicated car and motorbike parking on-site or at partner lots steps away from the lobby, monitored 24/7 at no extra charge for staying guests.'
     }
   },
   {
@@ -810,8 +1011,8 @@ export const BLOG_POSTS = [
       en: 'Self-service washer-dryers and express laundry service keep longer stays effortless.'
     },
     content: {
-      vi: 'Tại các cơ sở Joi Home và Joi Hotel đều trang bị khu vực giặt sấy hiện đại hoặc dịch vụ giặt ủi lấy trong ngày. Mọi nhu cầu về bàn ủi hơi nước, móc treo hay nước xả thơm đều được chuẩn bị sẵn theo yêu cầu.',
-      en: 'Joi Home and Joi Hotel properties feature modern washer-dryer facilities alongside same-day laundry service. Steam irons and garment care essentials are always ready upon request.'
+      vi: 'Tại các cơ sở by Joi và Joi Hotel đều trang bị khu vực giặt sấy hiện đại hoặc dịch vụ giặt ủi lấy trong ngày. Mọi nhu cầu về bàn ủi hơi nước, móc treo hay nước xả thơm đều được chuẩn bị sẵn theo yêu cầu.',
+      en: 'by Joi and Joi Hotel properties feature modern washer-dryer facilities alongside same-day laundry service. Steam irons and garment care essentials are always ready upon request.'
     }
   },
   {

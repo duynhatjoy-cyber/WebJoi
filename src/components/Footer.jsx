@@ -129,7 +129,7 @@ export default function Footer({ lang }) {
               <ul className="footer-link-list">
                 <li><a href="#experiences"><span>›</span> Joi Boutique</a></li>
                 <li><a href="#experiences"><span>›</span> Joi Hotel</a></li>
-                <li><a href="#experiences"><span>›</span> Joi Home</a></li>
+                <li><a href="#experiences"><span>›</span> by Joi</a></li>
                 <li><a href="#experiences"><span>›</span> Joi Partner</a></li>
               </ul>
             </div>
@@ -139,11 +139,11 @@ export default function Footer({ lang }) {
               <ul className="footer-link-list">
                 <li><a href="#destinations"><span>›</span> Joi Boutique Bãi Trước</a></li>
                 <li><a href="#destinations"><span>›</span> Joi Boutique Bãi Sau</a></li>
-                <li><a href="#destinations"><span>›</span> Joi Hotel Hoàng Anh</a></li>
-                <li><a href="#destinations"><span>›</span> Joi Hotel Anthony</a></li>
-                <li><a href="#destinations"><span>›</span> Joi Home The Hidden Villa</a></li>
-                <li><a href="#destinations"><span>›</span> Joi Home Beachfront</a></li>
-                <li><a href="#destinations"><span>›</span> Joi Hotel Central</a></li>
+                <li><a href="#destinations"><span>›</span> Joi Boutique Seaview</a></li>
+                <li><a href="#destinations"><span>›</span> Joi Central Hotel</a></li>
+                <li><a href="#destinations"><span>›</span> Hoàng Anh by Joi</a></li>
+                <li><a href="#destinations"><span>›</span> Anthony by Joi</a></li>
+                <li><a href="#destinations"><span>›</span> The Hidden Villa by Joi</a></li>
               </ul>
             </div>
 

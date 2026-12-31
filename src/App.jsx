@@ -29,6 +29,7 @@ const formatISO = (date) => date.toISOString().split('T')[0];
 const BRAND_PATHS = {
   '/joi-boutique': 'boutique',
   '/joi-hotel': 'hotel',
+  '/by-joi': 'home',
   '/joi-home': 'home',
   '/joi-partner': 'partner'
 };
@@ -99,7 +100,7 @@ function buildPageUrl(page, sectionId, brandId, propertySlug) {
   if (page === 'hospitality') return '/joi-hospitality';
   if (page === 'stays') return '/stays';
   if (page === 'property-detail') return `/stays/${propertySlug || 'joi-boutique-bai-truoc'}`;
-  if (page === 'brand-detail') return `/joi-${brandId || 'boutique'}`;
+  if (page === 'brand-detail') return brandId === 'home' ? '/by-joi' : `/joi-${brandId || 'boutique'}`;
   return sectionId ? `/#${sectionId}` : '/';
 }
 
@@ -270,7 +271,9 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [initialRoute.sectionId]);
 
-  const openBookingEngine = (params) => {
+  const BELLHOP_BE_URL = 'https://book.bellhop.biz/joi-hotel-central-1';
+
+  const openBookingEngine = (params = {}) => {
     saveSearchState({
       destination: params.destination || 'all',
       checkin: params.checkin,
@@ -292,12 +295,9 @@ export default function App() {
     if (params.rooms) qs.set('rooms', String(params.rooms));
     if (params.promoCode) qs.set('promo', params.promoCode);
     if (params.category) qs.set('category', params.category);
-    const nextUrl = `/dat-phong?${qs.toString()}`;
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.pushState(null, '', nextUrl);
-    }
-    setBookingSearch(params);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const query = qs.toString();
+    const targetBaseUrl = params.bookingUrl || BELLHOP_BE_URL;
+    window.location.assign(query ? `${targetBaseUrl}?${query}` : targetBaseUrl);
   };
 
   const navigateToPage = (page, sectionId, param = brandDetailId) => {
@@ -335,15 +335,13 @@ export default function App() {
   };
 
   const handleOpenCollection = (collectionId) => {
-    const col = COLLECTIONS.find((c) => c.id === collectionId);
-    const items = DESTINATION_LISTINGS.filter((p) => p.category === collectionId);
-    setModalData({
-      items,
-      nights: 1,
-      rooms: 1,
-      summary: col ? col.desc[lang] : '',
-      title: col ? col.title : 'Joi Hospitality'
-    });
+    const nextUrl = collectionId ? `/stays?brand=${encodeURIComponent(collectionId)}` : '/stays';
+    if (window.location.pathname + window.location.search !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
+    }
+    setActivePage('stays');
+    setBookingSearch(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBookProperty = (item) => {
@@ -359,7 +357,8 @@ export default function App() {
       checkout: formatISO(checkout),
       totalGuests: 2,
       rooms: 1,
-      category: item.category || 'all'
+      category: item.category || 'all',
+      bookingUrl: item.bookingUrl
     });
   };
 
@@ -451,6 +450,7 @@ export default function App() {
               onSelectBrand={(brandId) => {
                 navigateToPage('brand-detail', null, brandId);
               }}
+              onOpenProperty={(slug) => navigateToPage('property-detail', null, slug)}
               onOpenBooking={(categoryId = 'all', area = 'all') => {
                 const today = new Date();
                 const tomorrow = new Date(today);

@@ -70,8 +70,8 @@ export default function NavDrawer({
               </a>
             </li>
             <li>
-              <a href="/joi-home" className="drawer-link" onClick={(e) => { e.preventDefault(); onClose(); onNavigate?.('brand-detail', null, 'home'); }}>
-                JOI HOME
+              <a href="/by-joi" className="drawer-link" onClick={(e) => { e.preventDefault(); onClose(); onNavigate?.('brand-detail', null, 'home'); }}>
+                BY JOI
               </a>
             </li>
             <li>

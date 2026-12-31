@@ -1,11 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Bath,
+  BedDouble,
+  Briefcase,
+  Building2,
   Calendar,
   Car,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Home,
   MapPin,
+  Search,
+  ShieldCheck,
   Star,
+  Sun,
+  Tag,
+  Tv,
   Users,
   Utensils,
   Waves,
@@ -13,6 +25,7 @@ import {
   X
 } from 'lucide-react';
 import { AMENITY_OPTIONS, DESTINATION_LISTINGS } from '../data/joiData';
+import DateRangeCalendar from './DateRangeCalendar';
 import { loadSearchState, saveSearchState } from '../utils/searchState';
 
 const GALLERY_TAGS = [
@@ -28,6 +41,24 @@ const AMENITY_ICONS = {
   parking: Car,
   pool: Waves,
   kitchen: Utensils
+};
+
+const USP_ICONS = {
+  sun: Sun,
+  building: Building2,
+  bath: Bath,
+  tv: Tv,
+  waves: Waves,
+  map: MapPin,
+  clock: Clock,
+  car: Car,
+  bed: BedDouble,
+  wifi: Wifi,
+  briefcase: Briefcase,
+  home: Home,
+  utensils: Utensils,
+  shield: ShieldCheck,
+  users: Users
 };
 
 const SAMPLE_REVIEWS = [
@@ -79,18 +110,100 @@ export default function PropertyDetailPage({
   const [savedSearch] = useState(() => loadSearchState());
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [galleryTag, setGalleryTag] = useState('all');
+  const [activePhotoIdx, setActivePhotoIdx] = useState(null);
+  const [activeTab, setActiveTab] = useState('prop-overview');
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
+  const trackRef = useRef(null);
+  const tabRefs = useRef({});
+  const searchWrapRef = useRef(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [checkin, setCheckin] = useState(savedSearch.checkin);
   const [checkout, setCheckout] = useState(savedSearch.checkout);
   const [guests, setGuests] = useState(savedSearch.adults || 2);
   const [promoCode, setPromoCode] = useState(savedSearch.promoCode || '');
 
-  const bentoPhotos = [
-    { src: property.img, tag: 'bedroom', label: property.name },
-    { src: '/assets/images/brand-boutique.jpg', tag: 'bedroom', label: 'Phòng ngủ' },
-    { src: '/assets/images/brand-hotel.jpg', tag: 'lobby', label: 'Sảnh đón tiếp' },
-    { src: '/assets/images/brand-home.jpg', tag: 'amenities', label: 'Không gian xanh' },
-    { src: '/assets/images/brand-partner.jpg', tag: 'amenities', label: 'Hồ bơi & Tiện ích' }
-  ];
+  const formatDisplayDate = (iso) => {
+    if (!iso || !iso.includes('-')) return iso;
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  };
+
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const handleOutside = (e) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [calendarOpen]);
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const btn = tabRefs.current[activeTab];
+      const track = trackRef.current;
+      if (btn && track) {
+        setIndicatorStyle({
+          left: btn.offsetLeft,
+          width: btn.offsetWidth
+        });
+        if (track.scrollWidth > track.clientWidth) {
+          const targetScroll = btn.offsetLeft - track.clientWidth / 2 + btn.offsetWidth / 2;
+          track.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+        }
+      }
+    };
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    const handleBook = () => {
+    onBookRoom({
+      destination: property.area,
+      checkin,
+      checkout,
+      totalGuests: guests + (savedSearch.children || 0),
+      adults: guests,
+      children: savedSearch.children || 0,
+      childAges: savedSearch.childAges || [],
+      rooms: savedSearch.rooms || 1,
+      promoCode: promoCode.trim().toUpperCase(),
+      category: property.category,
+      bookingUrl: property.bookingUrl
+    });
+  };
+
+  return () => window.removeEventListener('resize', updateIndicator);
+  }, [activeTab, lang]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const ids =
+        window.innerWidth <= 960
+          ? ['prop-overview', 'prop-rooms', 'prop-amenities', 'prop-reviews', 'prop-policies', 'prop-location']
+          : ['prop-overview', 'prop-rooms', 'prop-amenities', 'prop-reviews', 'prop-policies'];
+      const offset = 180;
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) {
+          const top = el.getBoundingClientRect().top;
+          if (top <= offset) {
+            current = id;
+          }
+        }
+      }
+      setActiveTab(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [propertySlug]);
+
+  const bentoPhotos =
+    Array.isArray(property.gallery) && property.gallery.length > 0
+      ? property.gallery
+      : [{ src: property.img, tag: 'bedroom', label: property.name }];
 
   const visibleGallery =
     galleryTag === 'all'
@@ -119,16 +232,28 @@ export default function PropertyDetailPage({
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleBook = () => {
+    onBookRoom({
+      destination: property.area,
+      checkin,
+      checkout,
+      totalGuests: guests + (savedSearch.children || 0),
+      adults: guests,
+      children: savedSearch.children || 0,
+      childAges: savedSearch.childAges || [],
+      rooms: savedSearch.rooms || 1,
+      promoCode: promoCode.trim().toUpperCase(),
+      category: property.category,
+      bookingUrl: property.bookingUrl
+    });
+  };
+
   return (
     <main className="prop-detail-page">
-      {/* Top Breadcrumb + Bento Grid Gallery (1 large + 4 small) */}
+      {/* Bento Grid Gallery */}
       <section className="prop-gallery-section">
         <div className="container">
-          <button type="button" className="prop-back-link" onClick={onBackToStays}>
-            ← {lang === 'vi' ? 'Danh sách cơ sở Joi' : 'All Joi Stays'}
-          </button>
-
-          <div className="prop-bento-grid">
+          <div className={`prop-bento-grid${bentoPhotos.length <= 1 ? ' single' : ''}`}>
             <button
               type="button"
               className="prop-bento-main"
@@ -140,33 +265,35 @@ export default function PropertyDetailPage({
               <img src={bentoPhotos[0].src} alt={property.name} />
             </button>
 
-            <div className="prop-bento-subgrid">
-              {bentoPhotos.slice(1, 5).map((photo, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className="prop-bento-thumb"
-                  onClick={() => {
-                    setGalleryTag(photo.tag);
-                    setLightboxOpen(true);
-                  }}
-                >
-                  <img src={photo.src} alt={photo.label} loading="lazy" />
-                  {idx === 3 && (
-                    <span className="prop-bento-more">
-                      {lang === 'vi' ? 'Xem tất cả ảnh' : 'View all photos'}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
+            {bentoPhotos.length > 1 && (
+              <div className={`prop-bento-subgrid count-${Math.min(bentoPhotos.length - 1, 4)}`}>
+                {bentoPhotos.slice(1, 5).map((photo, idx, arr) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="prop-bento-thumb"
+                    onClick={() => {
+                      setGalleryTag(photo.tag);
+                      setLightboxOpen(true);
+                    }}
+                  >
+                    <img src={photo.src} alt={photo.label} loading="lazy" />
+                    {idx === arr.length - 1 && (
+                      <span className="prop-bento-more">
+                        {lang === 'vi' ? 'Xem tất cả ảnh' : 'View all photos'}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* 6-Tab Sticky Anchor Navigation */}
       <nav className="prop-anchor-tabs" aria-label="Điều hướng chi tiết cơ sở">
-        <div className="container prop-anchor-track">
+        <div className="container prop-anchor-track" ref={trackRef}>
           {[
             ['prop-overview', lang === 'vi' ? 'Tổng quan' : 'Overview'],
             ['prop-rooms', lang === 'vi' ? 'Hạng phòng' : 'Rooms'],
@@ -175,17 +302,37 @@ export default function PropertyDetailPage({
             ['prop-reviews', lang === 'vi' ? 'Đánh giá' : 'Reviews'],
             ['prop-policies', lang === 'vi' ? 'Chính sách' : 'Policies']
           ].map(([id, label]) => (
-            <button key={id} type="button" onClick={() => scrollToSec(id)}>
+            <button
+              key={id}
+              ref={(el) => {
+                tabRefs.current[id] = el;
+              }}
+              type="button"
+              className={activeTab === id ? 'active' : ''}
+              onClick={() => {
+                setActiveTab(id);
+                scrollToSec(id);
+              }}
+            >
               {label}
             </button>
           ))}
+          <span
+            className="prop-anchor-indicator"
+            style={{
+              transform: `translateX(${indicatorStyle.left}px)`,
+              width: `${indicatorStyle.width}px`
+            }}
+          />
         </div>
       </nav>
 
       {/* Main Content */}
       <div className="container prop-detail-body">
-        {/* Overview */}
-        <section id="prop-overview" className="prop-section">
+        <div className="prop-detail-layout">
+          <div className="prop-detail-main">
+            {/* Overview */}
+            <section id="prop-overview" className="prop-section">
           <div className="prop-head-row">
             <div>
               <span className="prop-brand-eyebrow">{property.category.toUpperCase()}</span>
@@ -201,6 +348,39 @@ export default function PropertyDetailPage({
               <span>({property.reviewCount} {lang === 'vi' ? 'đánh giá' : 'reviews'})</span>
             </div>
           </div>
+          {Array.isArray(property.usp) && property.usp.length > 0 && (
+            <ul
+              className="prop-usp-list"
+              aria-label={lang === 'vi' ? 'Điểm nổi bật của chi nhánh' : 'Branch highlights'}
+            >
+              {property.usp.map((item) => {
+                const Icon = USP_ICONS[item.icon] || CheckCircle2;
+                const label = item[lang] || item.vi;
+                const handleBook = () => {
+    onBookRoom({
+      destination: property.area,
+      checkin,
+      checkout,
+      totalGuests: guests + (savedSearch.children || 0),
+      adults: guests,
+      children: savedSearch.children || 0,
+      childAges: savedSearch.childAges || [],
+      rooms: savedSearch.rooms || 1,
+      promoCode: promoCode.trim().toUpperCase(),
+      category: property.category,
+      bookingUrl: property.bookingUrl
+    });
+  };
+
+  return (
+                  <li key={label} className="prop-usp-item">
+                    <Icon size={18} />
+                    <span>{label}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <p className="prop-story">
             {property.desc[lang]}{' '}
             {lang === 'vi'
@@ -211,66 +391,103 @@ export default function PropertyDetailPage({
 
         {/* Synced Search Bar + Rooms */}
         <section id="prop-rooms" className="prop-section">
-          <h2>{lang === 'vi' ? 'Hạng phòng & Đặt phòng' : 'Room Types & Availability'}</h2>
+          <h2>{lang === 'vi' ? 'Lựa phòng & Chọn phòng' : 'Room Types & Availability'}</h2>
 
-          <div className="prop-inline-search">
-            <label>
-              <span><Calendar size={14} /> {lang === 'vi' ? 'Nhận phòng' : 'Check-in'}</span>
-              <input
-                type="date"
-                value={checkin}
-                onChange={(e) => {
-                  setCheckin(e.target.value);
-                  saveSearchState({ checkin: e.target.value });
-                }}
-              />
-            </label>
-            <label>
-              <span><Calendar size={14} /> {lang === 'vi' ? 'Trả phòng' : 'Check-out'}</span>
-              <input
-                type="date"
-                value={checkout}
-                onChange={(e) => {
-                  setCheckout(e.target.value);
-                  saveSearchState({ checkout: e.target.value });
-                }}
-              />
-            </label>
-            <label>
-              <span><Users size={14} /> {lang === 'vi' ? 'Số khách' : 'Guests'}</span>
-              <select
-                value={guests}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setGuests(val);
-                  saveSearchState({ adults: val });
-                }}
+          <div className="prop-inline-search-wrap" ref={searchWrapRef}>
+            <div className="prop-inline-search">
+              <button
+                type="button"
+                className={`prop-search-cell prop-date-btn${calendarOpen ? ' is-open' : ''}`}
+                onClick={() => setCalendarOpen((v) => !v)}
               >
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <option key={n} value={n}>{n} {lang === 'vi' ? 'khách' : 'guests'}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              <span>{lang === 'vi' ? 'Mã ưu đãi' : 'Promo code'}</span>
-              <input
-                type="text"
-                placeholder="JOI10"
-                value={promoCode}
-                onChange={(e) => {
-                  setPromoCode(e.target.value);
-                  saveSearchState({ promoCode: e.target.value });
+                <span><Calendar size={14} /> {lang === 'vi' ? 'Nhận phòng' : 'Check-in'}</span>
+                <strong>{formatDisplayDate(checkin)}</strong>
+              </button>
+              <button
+                type="button"
+                className={`prop-search-cell prop-date-btn${calendarOpen ? ' is-open' : ''}`}
+                onClick={() => setCalendarOpen((v) => !v)}
+              >
+                <span><Calendar size={14} /> {lang === 'vi' ? 'Trả phòng' : 'Check-out'}</span>
+                <strong>{formatDisplayDate(checkout)}</strong>
+              </button>
+              <label className="prop-search-cell">
+                <span><Users size={14} /> {lang === 'vi' ? 'Số khách' : 'Guests'}</span>
+                <select
+                  value={guests}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setGuests(val);
+                    saveSearchState({ adults: val });
+                  }}
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>{n} {lang === 'vi' ? 'khách' : 'guests'}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="prop-search-cell">
+                <span><Tag size={14} /> {lang === 'vi' ? 'Mã ưu đãi' : 'Promo code'}</span>
+                <input
+                  type="text"
+                  placeholder="JOI10"
+                  value={promoCode}
+                  onChange={(e) => {
+                    setPromoCode(e.target.value);
+                    saveSearchState({ promoCode: e.target.value });
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="prop-search-submit"
+                onClick={handleBook}
+              >
+                <Search size={15} />
+                <span>{lang === 'vi' ? 'Tìm phòng' : 'Check'}</span>
+              </button>
+            </div>
+
+            {calendarOpen && (
+              <DateRangeCalendar
+                lang={lang}
+                checkin={checkin}
+                checkout={checkout}
+                onSelectRange={(start, end) => {
+                  setCheckin(start);
+                  setCheckout(end);
+                  saveSearchState({ checkin: start, checkout: end });
                 }}
+                onClose={() => setCalendarOpen(false)}
               />
-            </label>
+            )}
           </div>
 
           <div className="prop-rooms-list">
             {roomTiers.map((rt) => (
               <article className="prop-room-card" key={rt.id}>
-                <img src={property.img} alt={rt.name} loading="lazy" />
+                <button
+                  type="button"
+                  className="prop-room-img-btn"
+                  onClick={() => {
+                    setGalleryTag('all');
+                    setActivePhotoIdx(0);
+                    setLightboxOpen(true);
+                  }}
+                  aria-label={lang === 'vi' ? `Xem chi tiết ảnh ${rt.name}` : `View photo of ${rt.name}`}
+                >
+                  <img src={property.img} alt={rt.name} loading="lazy" />
+                </button>
                 <div className="prop-room-info">
-                  <h3>{rt.name}</h3>
+                  <h3>
+                    <button
+                      type="button"
+                      className="prop-room-title-btn"
+                      onClick={handleBook}
+                    >
+                      {rt.name}
+                    </button>
+                  </h3>
                   <p>{rt.size} &bull; {lang === 'vi' ? `Tối đa ${rt.cap} khách` : `Up to ${rt.cap} guests`}</p>
                   <span className="prop-room-perk">
                     <CheckCircle2 size={14} />
@@ -281,20 +498,7 @@ export default function PropertyDetailPage({
                   <strong>{rt.price.toLocaleString('vi-VN')} VNĐ<span>/{lang === 'vi' ? 'đêm' : 'night'}</span></strong>
                   <button
                     type="button"
-                    onClick={() =>
-                      onBookRoom({
-                        destination: property.area,
-                        checkin,
-                        checkout,
-                        totalGuests: guests + (savedSearch.children || 0),
-                        adults: guests,
-                        children: savedSearch.children || 0,
-                        childAges: savedSearch.childAges || [],
-                        rooms: savedSearch.rooms || 1,
-                        promoCode: promoCode.trim().toUpperCase(),
-                        category: property.category
-                      })
-                    }
+                    onClick={handleBook}
                   >
                     {lang === 'vi' ? 'Chọn phòng' : 'Select Room'}
                   </button>
@@ -311,32 +515,29 @@ export default function PropertyDetailPage({
             {property.amenities.map((amId) => {
               const Icon = AMENITY_ICONS[amId] || Wifi;
               const opt = AMENITY_OPTIONS.find((o) => o.id === amId);
-              return (
+              const handleBook = () => {
+    onBookRoom({
+      destination: property.area,
+      checkin,
+      checkout,
+      totalGuests: guests + (savedSearch.children || 0),
+      adults: guests,
+      children: savedSearch.children || 0,
+      childAges: savedSearch.childAges || [],
+      rooms: savedSearch.rooms || 1,
+      promoCode: promoCode.trim().toUpperCase(),
+      category: property.category,
+      bookingUrl: property.bookingUrl
+    });
+  };
+
+  return (
                 <div className="prop-amenity-card" key={amId}>
-                  <Icon size={18} />
+                  <Icon size={22} strokeWidth={1.6} />
                   <span>{opt?.label[lang]}</span>
                 </div>
               );
             })}
-          </div>
-        </section>
-
-        {/* Location */}
-        <section id="prop-location" className="prop-section">
-          <h2>{lang === 'vi' ? 'Vị trí & Điểm lân cận' : 'Location & Nearby Landmarks'}</h2>
-          <div className="prop-location-grid">
-            <iframe
-              title={`Bản đồ ${property.name}`}
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(property.address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-              className="prop-map-frame"
-              loading="lazy"
-            />
-            <ul className="prop-nearby-list">
-              <li><span>{property.distanceLabel[lang]}</span><strong>{property.areaLabel[lang]}</strong></li>
-              <li><span>Bến tàu Cánh Ngầm</span><strong>0.6 km</strong></li>
-              <li><span>Ngọn Hải Đăng Vũng Tàu</span><strong>0.8 km</strong></li>
-              <li><span>Tượng Chúa Kitô Vua</span><strong>1.8 km</strong></li>
-            </ul>
           </div>
         </section>
 
@@ -382,6 +583,41 @@ export default function PropertyDetailPage({
             </div>
           </div>
         </section>
+          </div>
+
+          {/* Right Sidebar: Location & Map immediately visible */}
+          <aside id="prop-location" className="prop-detail-sidebar">
+            <div className="prop-sidebar-map-card">
+              <div className="prop-sidebar-map-head">
+                <h2>{lang === 'vi' ? 'Vị trí & Điểm lân cận' : 'Location & Nearby Landmarks'}</h2>
+                <p className="prop-sidebar-addr">
+                  <MapPin size={14} />
+                  <span>{property.address}</span>
+                </p>
+              </div>
+              <iframe
+                title={`Bản đồ ${property.name}`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(property.coords || `${property.address}, Bà Rịa - Vũng Tàu`)}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
+                className="prop-map-frame"
+                loading="lazy"
+              />
+              <ul className="prop-nearby-list">
+                <li><span>{property.distanceLabel[lang]}</span><strong>{property.areaLabel[lang]}</strong></li>
+                <li><span>Bến tàu Cánh Ngầm</span><strong>0.6 km</strong></li>
+                <li><span>Ngọn Hải Đăng Vũng Tàu</span><strong>0.8 km</strong></li>
+                <li><span>Tượng Chúa Kitô Vua</span><strong>1.8 km</strong></li>
+              </ul>
+              <a
+                className="prop-map-external-btn"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.coords || `${property.name}, ${property.address}, Bà Rịa - Vũng Tàu`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {lang === 'vi' ? 'Mở trên Google Maps' : 'Open in Google Maps'}
+              </a>
+            </div>
+          </aside>
+        </div>
       </div>
 
       {/* Mobile Sticky Bottom Bar */}
@@ -400,36 +636,134 @@ export default function PropertyDetailPage({
         <div
           className="modal-backdrop open"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setLightboxOpen(false);
+            if (e.target === e.currentTarget) {
+              setActivePhotoIdx(null);
+              setLightboxOpen(false);
+            }
           }}
         >
           <div className="prop-lightbox-dialog" role="dialog" aria-modal="true">
             <div className="prop-lightbox-head">
-              <h3>{property.name}</h3>
-              <button type="button" onClick={() => setLightboxOpen(false)} aria-label="Đóng">
+              <div>
+                <h3>{property.name}</h3>
+                <span>{bentoPhotos.length} {lang === 'vi' ? 'hình ảnh thực tế' : 'photos'}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActivePhotoIdx(null);
+                  setLightboxOpen(false);
+                }}
+                aria-label="Đóng"
+              >
                 <X size={20} />
               </button>
             </div>
-            <div className="prop-lightbox-tags">
-              {GALLERY_TAGS.map((tg) => (
-                <button
-                  key={tg.id}
-                  type="button"
-                  className={galleryTag === tg.id ? 'active' : ''}
-                  onClick={() => setGalleryTag(tg.id)}
-                >
-                  {tg.label[lang]}
-                </button>
-              ))}
-            </div>
-            <div className="prop-lightbox-grid">
-              {visibleGallery.map((p, idx) => (
-                <figure key={idx}>
-                  <img src={p.src} alt={p.label} />
-                  <figcaption>{p.label}</figcaption>
-                </figure>
-              ))}
-            </div>
+
+            {activePhotoIdx !== null && visibleGallery[activePhotoIdx] ? (
+              <div className="prop-lightbox-viewer">
+                <div className="prop-lightbox-viewer-bar">
+                  <button
+                    type="button"
+                    className="prop-viewer-back"
+                    onClick={() => setActivePhotoIdx(null)}
+                  >
+                    <ChevronLeft size={16} />
+                    <span>{lang === 'vi' ? 'Xem tất cả ảnh' : 'All photos'}</span>
+                  </button>
+                  <span className="prop-viewer-counter">
+                    {activePhotoIdx + 1} / {visibleGallery.length}
+                  </span>
+                </div>
+                <div className="prop-lightbox-stage">
+                  {visibleGallery.length > 1 && (
+                    <button
+                      type="button"
+                      className="prop-viewer-nav prev"
+                      aria-label="Ảnh trước"
+                      onClick={() =>
+                        setActivePhotoIdx((activePhotoIdx - 1 + visibleGallery.length) % visibleGallery.length)
+                      }
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+                  )}
+                  <img
+                    src={visibleGallery[activePhotoIdx].src}
+                    alt={visibleGallery[activePhotoIdx].label}
+                  />
+                  {visibleGallery.length > 1 && (
+                    <button
+                      type="button"
+                      className="prop-viewer-nav next"
+                      aria-label="Ảnh tiếp theo"
+                      onClick={() =>
+                        setActivePhotoIdx((activePhotoIdx + 1) % visibleGallery.length)
+                      }
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                  )}
+                </div>
+                <p className="prop-viewer-caption">{visibleGallery[activePhotoIdx].label}</p>
+              </div>
+            ) : (
+              <>
+                <div className="prop-lightbox-tags">
+                  {GALLERY_TAGS.map((tg) => {
+                    const items =
+                      tg.id === 'all'
+                        ? bentoPhotos
+                        : bentoPhotos.filter((p) => p.tag === tg.id);
+                    if (items.length === 0) return null;
+                    const handleBook = () => {
+    onBookRoom({
+      destination: property.area,
+      checkin,
+      checkout,
+      totalGuests: guests + (savedSearch.children || 0),
+      adults: guests,
+      children: savedSearch.children || 0,
+      childAges: savedSearch.childAges || [],
+      rooms: savedSearch.rooms || 1,
+      promoCode: promoCode.trim().toUpperCase(),
+      category: property.category,
+      bookingUrl: property.bookingUrl
+    });
+  };
+
+  return (
+                      <button
+                        key={tg.id}
+                        type="button"
+                        className={`prop-thumb-tab${galleryTag === tg.id ? ' active' : ''}`}
+                        onClick={() => {
+                          setGalleryTag(tg.id);
+                          setActivePhotoIdx(null);
+                        }}
+                      >
+                        <img src={items[0].src} alt={tg.label[lang]} />
+                        <span>
+                          {tg.label[lang]} ({items.length})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="prop-lightbox-masonry">
+                  {visibleGallery.map((p, idx) => (
+                    <figure
+                      key={`${p.src}-${idx}`}
+                      className="prop-masonry-item"
+                      onClick={() => setActivePhotoIdx(idx)}
+                    >
+                      <img src={p.src} alt={p.label} loading="lazy" />
+                      <figcaption>{p.label}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

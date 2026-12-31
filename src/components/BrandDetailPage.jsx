@@ -56,12 +56,13 @@ const BRAND_EDITORIAL = {
       ]
     },
     branchIntro: {
-      vi: ['Hiện tại, Joi có 2 chi nhánh ', { bold: 'Joi Boutique' }, ' tại Vũng Tàu:'],
-      en: ['Currently, Joi operates 2 ', { bold: 'Joi Boutique' }, ' locations in Vung Tau:']
+      vi: ['Hiện tại, Joi có 3 chi nhánh ', { bold: 'Joi Boutique' }, ' tại Vũng Tàu:'],
+      en: ['Currently, Joi operates 3 ', { bold: 'Joi Boutique' }, ' locations in Vung Tau:']
     },
     branches: [
-      { label: 'Joi Boutique Bãi Trước – 04 Thống Nhất', area: 'bai-truoc' },
-      { label: 'Joi Boutique Bãi Sau – 69 Phó Đức Chính', area: 'bai-sau' }
+      { label: 'Joi Boutique Bãi Trước – 04 Thống Nhất', area: 'bai-truoc', slug: 'joi-boutique-bai-truoc' },
+      { label: 'Joi Boutique Bãi Sau – 69 Phó Đức Chính', area: 'bai-sau', slug: 'joi-boutique-bai-sau' },
+      { label: 'Joi Boutique Seaview – 136 Hạ Long', area: 'bai-truoc', slug: 'joi-boutique-seaview' }
     ]
   },
   hotel: {
@@ -102,18 +103,16 @@ const BRAND_EDITORIAL = {
       ]
     },
     branchIntro: {
-      vi: ['Hiện tại, hệ thống ', { bold: 'Joi Hotel' }, ' có 3 chi nhánh tại Vũng Tàu:'],
-      en: ['Currently, ', { bold: 'Joi Hotel' }, ' operates 3 locations in Vung Tau:']
+      vi: ['Hiện tại, hệ thống ', { bold: 'Joi Hotel' }, ' có chi nhánh tiêu biểu tại Vũng Tàu:'],
+      en: ['Currently, ', { bold: 'Joi Hotel' }, ' operates its flagship location in Vung Tau:']
     },
     branches: [
-      { label: 'Joi Hotel Central – 07 Tạ Uyên', area: 'trung-tam' },
-      { label: 'Joi Hotel Hoàng Anh – i41 Phan Huy Ích', area: 'trung-tam' },
-      { label: 'Joi Hotel Anthony – i43 Phan Huy Ích', area: 'bai-sau' }
+      { label: 'Joi Central Hotel – 07 Tạ Uyên', area: 'trung-tam', slug: 'joi-central-hotel' }
     ]
   },
   home: {
     id: 'home',
-    name: 'JOI HOME',
+    name: 'BY JOI',
     tagline: 'Where You Feel At Home',
     heroLines: ['WHERE YOU', 'FEEL AT HOME'],
     heroImg: '/assets/images/brand-home.jpg',
@@ -121,39 +120,40 @@ const BRAND_EDITORIAL = {
       vi: [
         [
           'Được thiết kế với ngôn ngữ tinh tế và ấm áp hơn, ',
-          { bold: 'Joi Home' },
+          { bold: 'by Joi' },
           ' mang đến trải nghiệm sống nhẹ nhàng, riêng tư và gần gũi, phù hợp cho những kỳ nghỉ cần sự thoải mái và tự do.'
         ],
         [
           'Áp dụng mô hình ',
           { italic: 'tự check-in linh hoạt (Self check-in)' },
-          ' cùng không gian sinh hoạt đầy đủ bếp, phòng khách và khoảng xanh thư giãn, ',
-          { bold: 'Joi Home' },
+          ' cùng không gian sinh hoạt đầy đủ tiện nghi và khoảng xanh thư giãn, ',
+          { bold: 'by Joi' },
           ' cho phép gia đình, nhóm bạn hoặc những chuyến staycation dài ngày tận hưởng nhịp sống riêng mà vẫn có sự hỗ trợ từ xa nhanh chóng từ đội ngũ Joi.'
         ]
       ],
       en: [
         [
           'Designed with a warmer, more intimate language, ',
-          { bold: 'Joi Home' },
+          { bold: 'by Joi' },
           ' offers a gentle, private, and relaxed living experience ideal for unhurried stays.'
         ],
         [
           'Featuring ',
           { italic: 'flexible self check-in' },
-          ', full kitchens, and cozy living areas, ',
-          { bold: 'Joi Home' },
+          ', thoughtful amenities, and cozy living areas, ',
+          { bold: 'by Joi' },
           ' is tailored for families, friends, and extended staycations.'
         ]
       ]
     },
     branchIntro: {
-      vi: ['Hiện tại, hệ thống ', { bold: 'Joi Home' }, ' có 2 chi nhánh tại Vũng Tàu:'],
-      en: ['Currently, ', { bold: 'Joi Home' }, ' operates 2 locations in Vung Tau:']
+      vi: ['Hiện tại, hệ thống ', { bold: 'by Joi' }, ' có 3 chi nhánh tại Vũng Tàu:'],
+      en: ['Currently, ', { bold: 'by Joi' }, ' operates 3 locations in Vung Tau:']
     },
     branches: [
-      { label: 'Joi Home The Hidden Villa – 69/9 Phan Chu Trinh', area: 'bai-truoc' },
-      { label: 'Joi Home Beachfront – 136 Hạ Long', area: 'bai-truoc' }
+      { label: 'Hoàng Anh by Joi – i41 Phan Huy Ích', area: 'trung-tam', slug: 'hoang-anh-by-joi' },
+      { label: 'Anthony by Joi – i43 Phan Huy Ích', area: 'bai-sau', slug: 'anthony-by-joi' },
+      { label: 'The Hidden Villa by Joi – 69/9 Phan Chu Trinh', area: 'bai-truoc', slug: 'the-hidden-villa-by-joi' }
     ]
   },
   partner: {
@@ -188,8 +188,8 @@ const BRAND_EDITORIAL = {
       en: ['Featured ', { bold: 'Joi Partner' }, ' properties in Vung Tau:']
     },
     branches: [
-      { label: 'Kim Minh Boutique – Khu vực Bãi Sau, Vũng Tàu', area: 'bai-sau' },
-      { label: 'Kim Minh Apartment – Khu vực Bãi Trước, Vũng Tàu', area: 'bai-truoc' }
+      { label: 'Kim Minh Boutique – Khu vực Bãi Sau, Vũng Tàu', area: 'bai-sau', slug: 'kim-minh-boutique' },
+      { label: 'Kim Minh Apartment – Khu vực Bãi Trước, Vũng Tàu', area: 'bai-truoc', slug: 'kim-minh-apartment' }
     ]
   }
 };
@@ -208,6 +208,7 @@ export default function BrandDetailPage({
   lang,
   onBackToBrands,
   onSelectBrand,
+  onOpenProperty,
   onOpenBooking
 }) {
   const brand = BRAND_EDITORIAL[brandId] || BRAND_EDITORIAL.boutique;
@@ -250,7 +251,11 @@ export default function BrandDetailPage({
                   <button
                     type="button"
                     className="brand-editorial-branch-link"
-                    onClick={() => onOpenBooking(brand.id, branch.area)}
+                    onClick={() =>
+                      branch.slug && onOpenProperty
+                        ? onOpenProperty(branch.slug)
+                        : onOpenBooking(brand.id, branch.area)
+                    }
                   >
                     {branch.label}
                   </button>
