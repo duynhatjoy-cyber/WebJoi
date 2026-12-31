@@ -155,28 +155,14 @@ export default function PropertyDetailPage({
       }
     };
     updateIndicator();
-    window.addEventListener('resize', updateIndicator);
-    const handleBook = () => {
-    onBookRoom({
-      destination: property.area,
-      checkin,
-      checkout,
-      totalGuests: guests + (savedSearch.children || 0),
-      adults: guests,
-      children: savedSearch.children || 0,
-      childAges: savedSearch.childAges || [],
-      rooms: savedSearch.rooms || 1,
-      promoCode: promoCode.trim().toUpperCase(),
-      category: property.category,
-      bookingUrl: property.bookingUrl
-    });
-  };
-
-  return () => window.removeEventListener('resize', updateIndicator);
+    window.addEventListener('resize', updateIndicator, { passive: true });
+    return () => window.removeEventListener('resize', updateIndicator);
   }, [activeTab, lang]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = null;
+    const measureScroll = () => {
+      rafId = null;
       const ids =
         window.innerWidth <= 960
           ? ['prop-overview', 'prop-rooms', 'prop-amenities', 'prop-reviews', 'prop-policies', 'prop-location']
@@ -192,12 +178,21 @@ export default function PropertyDetailPage({
           }
         }
       }
-      setActiveTab(current);
+      setActiveTab((prev) => (prev === current ? prev : current));
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(measureScroll);
+      }
+    };
+
+    measureScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [propertySlug]);
 
   const bentoPhotos =
